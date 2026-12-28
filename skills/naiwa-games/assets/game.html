@@ -48,7 +48,7 @@ button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outli
 <button id="music" class="sound">音乐</button><button id="fx" class="sound">音效</button>
 <button id="pause" hidden aria-label="暂停">Ⅱ</button>
 <button id="go">开始</button><div id="tip" aria-live="polite"></div><div id="err" role="alert"></div>
-<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button><button id="bgmOpen">换配乐</button><button id="poseOpen" hidden>模型</button></div>
+<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button><button id="bgmOpen">换配乐</button><!--@POSE_BUTTON@--></div>
 </main>
 <!--@VOICE@-->
 <!--@MUSIC@-->
@@ -78,11 +78,14 @@ const openVoice=voicePanel(audio, label=>{
   if(audio.status().fx)testVoice();
 });
 const openMusic=musicPanel(audio, refresh);
-const openPoses=posePanel(sprites, refresh);
-$('poseOpen').onclick=()=>{
-  if(!['ready','end'].includes(state))return;
-  recordCue=0;reaction='';reactionSpan=0;audio.stop();refresh();openPoses();
-};
+const poseButton=$('poseOpen');
+if(poseButton){
+  const openPoses=posePanel(sprites, refresh);
+  poseButton.onclick=()=>{
+    if(!['ready','end'].includes(state))return;
+    recordCue=0;reaction='';reactionSpan=0;audio.stop();refresh();openPoses();
+  };
+}
 $('bgmOpen').onclick=()=>{
   if(!['ready','end'].includes(state))return;
   recordCue=0;reaction='';reactionSpan=0;audio.stop();refresh();openMusic();
@@ -150,8 +153,7 @@ function refresh(){
   $('voiceOpen').textContent=bound?'换笑声':'＋ 载入爆笑原声';
   $('bgmOpen').textContent=audio.status().track==='localMusic'?'配乐 ✓':'换配乐';
   $('bgmOpen').title=audio.bank.tracks[audio.status().track].name;
-  $('poseOpen').hidden=!!cfg.poses||!!cfg.frog;
-  $('poseOpen').textContent=sprites.poses?'模型 ✓':'模型';
+  if(poseButton)poseButton.textContent=sprites.poses?'模型 ✓':'模型';
   $('voiceOpen').title=bound?audio.bank.voice||'本地笑声':'从片单或本地读取';
 
   $('pause').hidden=!running;

@@ -2,7 +2,7 @@
 
 三款以奶蛙为主角的小游戏，附带生成它们的 Codex Skill。带奶蛙跳上荷叶找奶蛋，换道接住掉下来的奶蛋，或翻牌找出动作相同的两只奶蛙。手机可以点按，电脑可以用鼠标和键盘。
 
-**[下载整个工坊 ZIP](https://github.com/MarriedwithHuang/naiwa-games/archive/refs/heads/main.zip)**，解压后打开 [examples](examples) 里的 HTML。三款游戏和试听台可以单独复制，打开就能玩，不需要启动服务器。
+**[下载整个工坊 ZIP](https://github.com/MarriedwithHuang/naiwa-games/archive/refs/heads/main.zip)**，解压后打开 [examples](examples) 里的 HTML。三个游戏文件都内嵌了手调暖黄奶蛙的 48 帧动作。任选一个 HTML 单独复制到本地，断网打开就能玩，无需导入模型或启动服务器。
 
 | 荷叶接力 | 左右开溜 | 荷塘配对 |
 | :---: | :---: | :---: |
@@ -10,13 +10,19 @@
 | 荷叶转黄时点一下或按空格起跳 | 点一下或按左右键换道，接住奶蛋 | 55 秒内找齐六对奶蛙 |
 | [relay.html](examples/relay.html) | [dash.html](examples/dash.html) | [sort.html](examples/sort.html) |
 
-## 把粉色模型调成奶蛙黄
+## 奶蛙的造型和动作
+
+三个示例直接读取[暖黄动作图集](skills/naiwa-games/assets/frog-poses.webp)。起跳时奶蛙张开双臂，接到奶蛋时把它抱住，配对牌上有六种不同的动作。图集由粉色模型改色后渲染，游戏运行不依赖 WebGL。
+
+### 可选的模型工坊
+
+想查看模型细节或自己导出动作时，可用独立的模型工坊。
 
 1. 从[普通奶粉的模型页](https://naiwahub.com/zh/assets?character=pink&view=model)辨认 `pink.glb`。本预设只接受这一版粉色基模。网页上的黄色模型、黄色角色 PNG 和录屏截图都不作为游戏模型输入。
 2. 在允许使用该文件的前提下，打开 [模型工坊](examples/model.html)，点「选择粉色 GLB」。拖动模型，切换「暖黄 / 原粉」看正面、背面和指尖。转换在浏览器本地完成。
-3. 选择「导出暖黄模型」得到站姿 GLB。选择「导出游戏动作」得到 48 帧透明 WebP。也可在任一游戏开始页点「模型」，直接选择粉色 GLB 或工坊导出的动作图集。页面刷新后恢复默认。
+3. 选择「导出暖黄模型」得到站姿 GLB。选择「导出游戏动作」得到 48 帧透明 WebP。用 `--poses` 可将新导出的图集嵌入自己构建的游戏。
 
-手动配色把 `#E997A6` 调为 `#FFD553`，保留奶油色肚皮、深色指尖与脚掌、绿眼和原始网格。GLB 预览与动作渲染需要 WebGL 2。已导出的图集可直接在游戏中使用。公开版默认运行 Canvas 造型，不附带第三方模型、贴图或渲染图集。
+手动配色把 `#E997A6` 调为 `#FFD553`，保留奶油色肚皮、深色指尖与脚掌、绿眼和原始网格。模型工坊的 3D 预览和导出需要 WebGL 2。仓库附带游戏动作图集，原始 GLB 和原始材质贴图未打包。
 
 ## 奶蛙和奶蛋的原型图
 
@@ -29,7 +35,7 @@
 
 下载工坊 ZIP，解压后双击 `skills/naiwa-games/references/characters.html`。点击「从来源载入图片」后可并排对照两个角色，点图片放大。点击「选择本地原图」可离线核对已有图片，文件不会上传。
 
-公开版保存图源、原始尺寸和 SHA-256。外部角色图仅供对照，未打包进仓库或游戏。
+图册保存参考图来源、原始尺寸和 SHA-256。十张角色原图只供对照，与游戏使用的动作图集分开。
 
 ## 听到那条爆笑
 
@@ -80,10 +86,12 @@ python skills/naiwa-games/scripts/check.py
 python skills/naiwa-games/scripts/build.py game --mode dash --voice laugh.wav --out build/local.html
 ```
 
-修改后要分享时，先确认素材许可。公开示例用 `--no-voice --no-model` 跳过本地录音和模型动作，不传 `--bgm`、`--frog` 或 `--egg`，导出到新目录。更多用法见[原声与音频接入](skills/naiwa-games/references/integration.md)、[选曲和触发时机](skills/naiwa-games/references/sound.md)及[玩法设计](skills/naiwa-games/references/gameplay.md)。
+重新构建仓库示例时，加 `--no-voice` 跳过个人录音。若本机放有自定义动作图集，另加 `--poses skills/naiwa-games/assets/frog-poses.webp` 指定仓库图集。仅在需要手绘造型和手动导入入口时使用 `--no-model`。更多用法见[原声与音频接入](skills/naiwa-games/references/integration.md)、[选曲和触发时机](skills/naiwa-games/references/sound.md)及[玩法设计](skills/naiwa-games/references/gameplay.md)。
 
 ## 素材与许可
 
 三款示例共用 [Canvas 角色绘制](skills/naiwa-games/assets/actors.js) 和[可选模型工具](skills/naiwa-games/assets/model.js)。运行游戏无须加载图册或视频。游戏配乐与常规音效由 Sound 原创生成和后期编辑。外部笑声参考 [NaiWa-Universe 中的源文件](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，[收录站](https://naiwahub.com/zh/terms)未确认第三方录音的再分发许可。使用外部素材前请自行核实相应用途的权利。
 
-仓库按 [MITNC-1.1 · MIT + No Capture](LICENSE) 公开源码。该许可证包含适用对象与用途限制。它不为外部角色形象、录音或自行导入的素材授予许可。
+暖黄奶蛙的动作图集和示例截图采用 [Naiwa Hub 的普通奶粉模型](https://naiwahub.com/zh/assets?character=pink&view=model)改色渲染，具体步骤和文件指纹见[模型工坊说明](skills/naiwa-games/references/integration.md)。使用这些素材时请核对[来源说明](https://naiwahub.com/zh/terms)。
+
+仓库按 [MITNC-1.1 · MIT + No Capture](LICENSE) 公开源码。该许可证包含适用对象与用途限制，未对第三方模型、角色及其衍生图像、录音或自行导入的素材额外授予许可。

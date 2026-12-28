@@ -2,6 +2,7 @@
 from pathlib import Path
 import base64
 import concurrent.futures
+import hashlib
 import json
 import re
 import shutil
@@ -58,6 +59,15 @@ def verify_scripts(page):
             require(p.returncode == 0, p.stderr.decode(errors="replace")[-800:])
 
 
+def check_poses(page, mode, expected):
+    cfg = json.loads(re.search(r"^const cfg=(.+);$", page, re.M)[1])
+    require(cfg["mode"] == mode and cfg["player"] == "frog", "Unexpected lead " + mode)
+    require(cfg["frog"] is None and cfg["egg"] is None, "Unexpected static images " + mode)
+    require(cfg.get("poses") == expected, "Missing or incorrect warm yellow poses " + mode)
+    require('id="poseOpen"' not in page and 'id="poseDialog"' not in page,
+            "Model import must be absent from preloaded games " + mode)
+
+
 def verify():
     subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "scripts" / "characters.py"), "--check"], check=True)
     tags = set(BANK["tracks"]) | set(BANK["effects"])
@@ -73,19 +83,29 @@ def verify():
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(check_file, sorted(tags)))
     print(f"{len(tags)} audio files verified." if MEDIA else f"{len(tags)} files present. Install FFmpeg and FFprobe for decoding checks.")
+    atlas = (ASSETS / "frog-poses.webp").read_bytes()
+    require(hashlib.sha256(atlas).hexdigest() == "a89d36c98f1dd26edf91a817316785781bd34e0feb10595f8420268de0b30d3f",
+            "The warm yellow frog sheet has changed. Check the model and its palette.")
+    def url(data):
+        return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
+    public_poses = url(atlas)
+    local = ASSETS / "local" / "frog-poses.webp"
+    default_poses = url(local.read_bytes()) if local.is_file() else public_poses
+    examples = ROOT.parent.parent / "examples"
     with tempfile.TemporaryDirectory(prefix="naiwa-") as td:
         tmp = Path(td)
         for mode, track in (("relay", "hop"), ("dash", "disco"), ("sort", "pond")):
             path = tmp / (mode + ".html")
-            generate("game", "--mode", mode, "--out", path, "--no-voice", "--no-model")
+            generate("game", "--mode", mode, "--out", path, "--no-voice")
             data = path.read_text(encoding="utf8")
             verify_scripts(data)
-            cfg = json.loads(re.search(r"^const cfg=(.+);$", data, re.M)[1])
-            require(cfg["mode"] == mode and cfg["player"] == "frog", "Unexpected lead " + mode)
-            require(cfg["frog"] is None and cfg["egg"] is None and cfg["poses"] is None and "data:image/" not in data,
-                    "Default art must work without external images")
-            require("poseDialog" in data and "musicDialog" in data and "goldModel.sheet" in data,
-                    "Local model/music controls missing")
+            check_poses(data, mode, default_poses)
+            if ROOT.parent.name == "skills" and examples.is_dir() and (examples / "model.html").is_file():
+                shipped = (examples / path.name).read_text(encoding="utf8")
+                check_poses(shipped, mode, public_poses)
+                if default_poses == public_poses:
+                    require(shipped == data, "Rebuild the published example " + mode)
+            require("musicDialog" in data, "Music controls missing")
             require("const pondCast=" in data and "pondCast(cfg.player," in data
                     and "hero(" in (ASSETS/"modes"/(mode + ".js")).read_text(encoding="utf8"),
                     "Missing frog renderer " + mode)
@@ -108,11 +128,13 @@ def verify():
         studio = studio_path.read_text(encoding="utf8")
         require("const base=null;" in studio and "/*@" not in studio and "goldModel" in studio,
                 "Standalone studio must ship without a third-party GLB")
-        if (ASSETS/"local/frog-poses.webp").exists():
-            generate("game","--no-voice","--out",tmp/"posed.html")
-            model_cfg = json.loads(re.search(r"^const cfg=(.+);$", (tmp/"posed.html").read_text(encoding="utf8"), re.M)[1])
-            require(base64.b64decode(model_cfg["poses"].split(",")[1]) == (ASSETS/"local/frog-poses.webp").read_bytes(),
-                    "Bundled poses differ from local atlas")
+        generate("game", "--no-voice", "--no-model", "--out", tmp/"plain.html")
+        plain = (tmp/"plain.html").read_text(encoding="utf8")
+        verify_scripts(plain)
+        require('"poses":null' in plain and 'id="poseOpen"' in plain and "goldModel.sheet" in plain,
+                "The optional --no-model build must still support manual import")
+        generate("game", "--no-voice", "--poses", ASSETS/"frog-poses.webp", "--out", tmp/"named.html")
+        check_poses((tmp/"named.html").read_text(encoding="utf8"), "relay", public_poses)
         generate("game","--poses",ASSETS/"bank.json","--out",tmp/"bad-atlas.html",ok=False)
         if MEDIA:
             generate("game","--no-voice","--no-model","--bgm",ASSETS/"audio/pond.mp3","--out",tmp/"bgm.html")

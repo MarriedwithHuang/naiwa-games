@@ -44,9 +44,13 @@ def graphic(path):
 def poses(opt):
     if opt.no_model or opt.frog:
         return None
-    file = opt.poses.expanduser() if opt.poses else ASSETS / "local" / "frog-poses.webp"
-    if not opt.poses and not file.is_file():
-        return None
+    # Keep a local override, but a clean checkout must play with the warm yellow model too.
+    local = ASSETS / "local" / "frog-poses.webp"
+    file = local if local.is_file() else ASSETS / "frog-poses.webp"
+    if opt.poses:
+        file = opt.poses.expanduser()
+    if not file.is_file():
+        raise ValueError(f"找不到奶蛙动作图集 {file}。请恢复图集或明确使用 --no-model。")
     raw = file.read_bytes()
     if (not 30 < len(raw) <= 8 * 1024 * 1024 or raw[:4] != b"RIFF" or raw[8:16] != b"WEBPVP8X"
             or int.from_bytes(raw[24:27], "little") != 2303 or int.from_bytes(raw[27:30], "little") != 3071):
@@ -130,7 +134,7 @@ def main():
             group = p.add_mutually_exclusive_group()
             group.add_argument("--frog", type=Path, help="用户提供的透明奶蛙 PNG 或 WebP")
             group.add_argument("--poses", type=Path, help="模型工坊导出的 48 帧透明 WebP 动作图集")
-            group.add_argument("--no-model", action="store_true", help="忽略本地动作图集，使用 Canvas 造型")
+            group.add_argument("--no-model", action="store_true", help="跳过暖黄奶蛙图集，使用手绘造型并开放模型导入")
             p.add_argument("--bgm", type=Path, help="仅本次使用的本地配乐，需要 FFmpeg")
         if command in ("web", "dy"):
             p.add_argument("--effects", help="按英文逗号选音效 ID，默认包含全部音效")
@@ -178,8 +182,12 @@ def main():
                         "egg": graphic(opt.egg), "frog": graphic(opt.frog), "poses": poses(opt)}
             template = content("game.html").replace("/*@AUDIO@*/", code)
             template = template.replace("<!--@MUSIC@-->", content("music.html"))
-            role = content("poses.html").replace("/*@MODEL@*/", content("model.js"))
-            template = template.replace("<!--@POSES@-->", role)
+            # The standalone games use the embedded sprites directly, without a GLB loader.
+            button, panel = "", ""
+            if not settings["poses"] and not settings["frog"]:
+                button = '<button id="poseOpen">模型</button>'
+                panel = content("poses.html").replace("/*@MODEL@*/", content("model.js"))
+            template = template.replace("<!--@POSE_BUTTON@-->", button).replace("<!--@POSES@-->", panel)
             template = template.replace("/*@DRAW@*/", content("actors.js") + content("draw.js"))
             template = template.replace("/*@MODE@*/", content("modes/" + opt.mode + ".js"))
             code = template.replace("/*@SETTINGS@*/", js(settings))
@@ -206,7 +214,7 @@ def main():
         path.write_bytes(data)
     mode = "含本地录音，仅用于已获授权的范围" if set(extra).intersection(effects) else "未内嵌角色录音"
     if target == "game":
-        mode += "，包含本地动作图集" if settings["poses"] else ""
+        mode += "，已内嵌奶蛙动作图集" if settings["poses"] else ""
         mode += "，包含本地配乐" if opt.bgm else ""
     print(f"{out.resolve()}  |  {len(tracks)} BGM + {len(set(effects))} SFX  |  {sum(map(len,files.values())):,} bytes  |  {mode}")
 
