@@ -147,7 +147,7 @@ function refresh(){
     if($('tip').firstChild){const divider=document.createElement('b');divider.textContent=' · ';$('tip').appendChild(divider)}
     const span=document.createElement('span');span.textContent=part;$('tip').appendChild(span);
   }
-  cvs.setAttribute('aria-label',cfg.title+'，'+mode.help);
+  cvs.setAttribute('aria-label',cfg.title+'，'+mode.subtitle+'。'+mode.help);
   for(const id of ['music','fx']){
     const on=!!audio.status()[id];$(id).setAttribute('aria-pressed',String(!on));
     $(id).setAttribute('aria-label',(on?'关闭':'开启')+(id==='music'?'音乐':'音效'));
@@ -203,9 +203,11 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',pause);
 function scaleCanvas(){
   const dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1)),w=Math.max(1,Math.round(cvs.getBoundingClientRect().width*dpr));
-  cvs.width=w;cvs.height=Math.round(w*1.7);ctx.setTransform(w/400,0,0,cvs.height/680,0,0);ctx.lineJoin='round';ctx.lineCap='round';
+  const h=Math.round(w*1.7);
+  if(cvs.width===w&&cvs.height===h&&ctx.lineJoin==='round')return;
+  cvs.width=w;cvs.height=h;ctx.setTransform(w/400,0,0,h/680,0,0);ctx.lineJoin='round';ctx.lineCap='round';
 }
-window.addEventListener('resize',scaleCanvas);
+window.addEventListener('resize',()=>{scaleCanvas();draw()});
 function update(dt){
   if(state==='pause'||document.hidden)return;
   now+=dt;effect=Math.max(0,effect-dt);shake=Math.max(0,shake-dt);
@@ -268,7 +270,7 @@ function loadRole(k){
   return new Promise(resolve=>{
     const img=new Image();
     img.onload=()=>{sprites[k]=img;resolve()};
-    img.onerror=()=>{imageIssue='角色图片损坏，已切换为原创示意造型。';message();resolve()};
+    img.onerror=()=>{imageIssue='角色图片未能载入，已切换到内置造型。';message();resolve()};
     img.src=cfg[k];
   });
 }

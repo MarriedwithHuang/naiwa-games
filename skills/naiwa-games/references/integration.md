@@ -22,7 +22,9 @@
 - 原声包只含结算用的 `laugh` 和试听用的 `full`。使用 `--effects` 后也要显式选中所需的角色 ID。连续命中只用 `audio.combo(chain)`。在结算事件暂停音乐，间隔约 0.64 秒后确认仍在结算页，再调用 `audio.sfx('laugh')`。浏览器自定义入口可在点击时解锁后调用 `await audio.loadVoice(await file.arrayBuffer())`，再检查 `audio.bank.effects.laugh`。小站用构建期素材，不用网页载入窗口。
 - 发布前用 `--no-voice` 向全新目录导出，检查 `audio.bank` 和打包清单。旧目录中的嵌入式 HTML 和 MP3 不会自动清空。短片许可另行核实，不能用代码许可证覆盖网络声音。
 
-示例由 [页面骨架](../assets/game.html)、[绘制](../assets/draw.js)、[跳跃](../assets/modes/relay.js)、[换道](../assets/modes/dash.js)、[配对](../assets/modes/sort.js) 和声音模块拼成。要改机制可将这些源文件复制到作品的构建目录，修改副本再构建。三个模板共用同一套操作和声音生命周期。需要全新玩法时可直接用下面的声音接口，自行实现游戏逻辑。
+示例由[页面骨架](../assets/game.html)、[奶蛙和奶蛋](../assets/actors.js)、[场景](../assets/draw.js)、[跳跃](../assets/modes/relay.js)、[换道](../assets/modes/dash.js)、[配对](../assets/modes/sort.js) 和声音模块拼成。调整机制时复制源文件，在副本里改动并重新构建。三个模板共用同一套操作和声音生命周期。
+
+`hero(x, ground, height, pose)` 画主角奶蛙和护盾。用 `pondCast('egg', x, ground, height, pose)` 画奶蛋。两者的横坐标都在角色正中，纵坐标取脚底或蛋底。动作参数 `lift`、`wave`、`fold` 从 0 到 1 分别控制起跳、挥手、合抱。卡牌的 `still` 是姿势缓存名，不同造型应使用不同名字。传入静态 `--frog` 或 `--egg` 时保留落点、缩放和转角，图片本身不做关节动画。
 
 ## 网页端
 

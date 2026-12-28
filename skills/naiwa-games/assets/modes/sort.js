@@ -38,30 +38,67 @@ const mode=(()=>{
       open=[];delay=0;
     }
   }
+  const names=['挥手','抱蛋','摘星','玩水','戴花','晚安'];
+  const paint=['#d9f5cb','#ffe2ba','#fff1ac','#cdefff','#ffe1e9','#e7e3ff'];
+  const poses=[
+    {wave:1,smile:1,tilt:-.065},{fold:1,smile:.3},{cheer:.85,open:.67,tilt:.08},
+    {lift:.68,open:.36},{wave:.24,smile:1,tilt:-.13},{closed:true,fold:.62,tilt:.17}
+  ];
+  function droplet(x,y,r){
+    ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+    ctx.beginPath();ctx.moveTo(0,-1.4);ctx.bezierCurveTo(2,1.26,-2,1.26,0,-1.4);
+    pathPaint('#5dbeef','#286994',.14);oval(-.24,-.16,.13,.24,white);ctx.restore();
+  }
   function icon(id,x,y){
-    if(id<2){actor(id?'frog':'egg',x,y,31,0,id===1);return}
-    if(id===2){star(x,y,29,lemon,2.5);return}
-    if(id===3){
-      ctx.beginPath();ctx.moveTo(x,y-29);ctx.bezierCurveTo(x+64,y+42,x-64,y+42,x,y-29);
-      pathPaint('#75ccf3',ink,2.6);oval(x-6,y+4,4,6,white);return
+    groundShade(x,y+25,21);
+    pondCast('frog',x,y+25,62,{still:names[id],...poses[id]});
+    switch(id){
+      case 0:
+        line([x+20,y-35,x+21,y-41],'#27765e',2.4);
+        line([x+25,y-32,x+30,y-36],'#27765e',2.4);break;
+      case 1:
+        oval(x,y+2,13,4,'#895a2229');
+        pondCast('egg',x,y+3,25,{still:'egg'});
+        if(!sprites.frog)for(const sign of [-1,1])oval(x+sign*10,y-8,2.4,2.8,'#64522e');
+        break;
+      case 2:
+        star(x+19,y-31,12,'#ffb831',1.6);star(x-25,y-23,5,white,1.2,4);break;
+      case 3:
+        droplet(x-19,y-28,10);droplet(x+17,y-30,6);
+        line([x-22,y+7,x-18,y+5,x-14,y+7,x-10,y+5],'#328ccc',2);break;
+      case 4:
+        flower(x+9,y-34,10.5);flower(x-16,y+11,6);break;
+      case 5:
+        ctx.save();ctx.translate(x-18,y-30);
+        ctx.beginPath();ctx.moveTo(1,-11);
+        ctx.bezierCurveTo(-15,-11,-15,11,0,11);
+        ctx.quadraticCurveTo(9,11,11,1);
+        ctx.bezierCurveTo(2,6,-5,-4,1,-11);
+        ctx.closePath();pathPaint('#8c7acd',ink,1.4);
+        ctx.restore();label('z',x+22,y-32,14,'#5a468a');break;
     }
-    if(id===4){flower(x,y,26);return}
-    ctx.beginPath();ctx.arc(x,y,25,-.29*PI,1.3*PI);
-    ctx.quadraticCurveTo(x-2,y+19,x+15.3,y-19.75);pathPaint('#fdb144',ink,2.6);
-    star(x+15,y-9,10,'#ffcf42',1.6,4)
+    label(names[id],x,y+39,13);
   }
   function draw(){
-    label('已配 '+(done.size/2)+' / 6',89,142,17);
-    label('剩余 '+Math.ceil(left)+' 秒',308,142,17,left<10?'#a23132':ink);
+    label('已配 '+(done.size/2)+' / 6',86,143,17);
+    label('剩余 '+Math.ceil(left)+' 秒',311,143,17,left<10?'#a23132':ink);
+    const watching=open.length?open[open.length-1]:focus;
+    const look=open.length||keyboard?(X(watching)-200)/150:0;
+    groundShade(200,163,18);
+    hero(200,163,47,{look,tilt:look*.087,wave:!begun ? .87+(calm?0:.13*Math.sin(now*6)):0,
+      cheer:note.startsWith('配对')&&effect>0 ? .92:0,open:open.length>0 ? .5:0});
     box(44,565,312,12,6,'#42879766');if(left>0)box(44,565,312*left/55,12,6,left<10?'#eb6655':lemon);
     for(const i of cards.keys()){
       const x=X(i),y=Y(i),ok=done.has(i),up=open.includes(i);
-      const fill=ok?'#c6f6ba':up?'#fff9d3':'#258e87';
+      const fill=ok||up?paint[cards[i]]:'#258e87';
       box(x-40,y-48,80,106,16,'#185767');
-      box(x-40,y-53,80,106,16,fill,keyboard&&i===focus?'#ff711f':ink,keyboard&&i===focus?4.6:2.4);
+      box(x-40,y-53,80,106,16,fill,keyboard&&i===focus?'#ff711f':ok?'#217361':ink,keyboard&&i===focus?4.6:2.4);
       if(ok||up){
         icon(cards[i],x,y);
-        if(ok)line([x+15,y+33,x+21,y+39,x+32,y+26],'#207258',3.5);
+        if(ok){
+          oval(x+27,y+38,8.6,8.6,'#217d62');
+          line([x+23,y+38,x+26,y+41,x+31,y+35],white,2.1);
+        }
       }else{
         box(x-33,y-46,66,92,12,null,'#b3efcc77',1.4);
         pad(x,y+5,22);flower(x-1,y-6,11)
@@ -69,5 +106,5 @@ const mode=(()=>{
     }
     label(!begun?'翻开第一张后开始计时':'连续配对，最多加 4 分',200,608,16);
   }
-  return {subtitle:'找出藏在荷叶里的好朋友',rule:'55 秒内翻出 6 对相同图案',help:'轻点翻牌 · 方向键选牌 · 空格翻开',action:'',tip:'点选两张牌 · 方向键选牌 · 空格翻开',init,press,step,draw}
+  return {subtitle:'记住奶蛙的六种动作',rule:'55 秒内翻出 6 对相同的奶蛙',help:'轻点翻牌 · 方向键选牌 · 空格翻开',action:'',tip:'点选两张牌 · 方向键选牌 · 空格翻开',init,press,step,draw}
 })();

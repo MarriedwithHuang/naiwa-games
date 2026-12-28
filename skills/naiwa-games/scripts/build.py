@@ -128,9 +128,9 @@ def main():
         if out.suffix.lower() != ext:
             cli.error("请将输出扩展名设为 " + ext)
         if target == "game":
-            settings = {"mode": opt.mode, "title": opt.title or label, "egg": graphic(opt.egg), "frog": graphic(opt.frog)}
+            settings = {"mode": opt.mode, "player": "frog", "title": opt.title or label, "egg": graphic(opt.egg), "frog": graphic(opt.frog)}
             template = content("game.html").replace("/*@AUDIO@*/", code)
-            template = template.replace("/*@DRAW@*/", content("draw.js"))
+            template = template.replace("/*@DRAW@*/", content("actors.js") + content("draw.js"))
             template = template.replace("/*@MODE@*/", content("modes/" + opt.mode + ".js"))
             code = template.replace("/*@SETTINGS@*/", js(settings))
         if target == "listen":

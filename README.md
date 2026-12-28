@@ -1,13 +1,13 @@
 # 奶蛙奶蛋小游戏工坊
 
-一套可以直接试玩的 Codex Skill。帮奶蛋跳荷叶、换道躲刺球，或者在荷塘里找出成对的伙伴。用手机点按，电脑上也能用鼠标和键盘。
+三款以奶蛙为主角的小游戏，附带生成它们的 Codex Skill。带奶蛙跳上荷叶找奶蛋，换道接住掉下来的奶蛋，或翻牌找出动作相同的两只奶蛙。手机可以点按，电脑可以用鼠标和键盘。
 
 **[下载整个工坊 ZIP](https://github.com/MarriedwithHuang/naiwa-games/archive/refs/heads/main.zip)**，解压后打开 [examples](examples) 里的 HTML。三款游戏和试听台可以单独复制，打开就能玩，不需要启动服务器。
 
 | 荷叶接力 | 左右开溜 | 荷塘配对 |
 | :---: | :---: | :---: |
-| <img width="226" src="docs/relay.png" alt="荷叶接力的游戏画面"> | <img width="226" src="docs/dash.png" alt="奶蛋换道避开刺球"> | <img width="226" src="docs/sort.png" alt="翻牌寻找相同伙伴"> |
-| 准备好后轻点跳到下一片荷叶 | 点一下换道，也可用左右键 | 翻两张牌，用记忆找到六对 |
+| <img width="226" src="docs/relay.png" alt="奶蛙和奶蛋站在荷叶上"> | <img width="226" src="docs/dash.png" alt="奶蛙换道接蛋，避开刺球"> | <img width="226" src="docs/sort.png" alt="翻牌配对奶蛙的六种动作"> |
+| 荷叶转黄时点一下或按空格起跳 | 点一下或按左右键换道，接住奶蛋 | 55 秒内找齐六对奶蛙 |
 | [relay.html](examples/relay.html) | [dash.html](examples/dash.html) | [sort.html](examples/sort.html) |
 
 ## 奶蛙和奶蛋的原型图
@@ -39,7 +39,7 @@
 
 把 [skills/naiwa-games](skills/naiwa-games) 整个目录复制到 `~/.codex/skills/naiwa-games`。Windows 对应 `%USERPROFILE%\.codex\skills\naiwa-games`。已有同名技能时先备份，保留自己的录音与改动。新开会话后可以这样使用。
 
-> 用 $naiwa-games 做一款奶蛋传递小游戏。点一下把蛋抛给移动的奶蛙，三连击给出连击提示，失手时先停下音乐，再触发奶蛙爆笑。先给我一个手机和电脑都能玩的版本。
+> 用 $naiwa-games 做一款奶蛙接奶蛋的小游戏。点一下让奶蛙换道，连着接住三个就给出连击提示，失手时先停下音乐，再触发奶蛙爆笑。先给我一个手机和电脑都能玩的版本。
 
 > 用 $naiwa-games 对照奶蛙和奶蛋的原型图，给我正面、侧面、背面和三视图的原始尺寸与来源。
 
@@ -55,7 +55,7 @@ python skills/naiwa-games/scripts/build.py dy --track disco --out build/dy
 python skills/naiwa-games/scripts/check.py
 ```
 
-用 `--mode dash` 或 `--mode sort` 切换示例。用 `--egg`、`--frog` 指定自己的透明 PNG 或 WebP。小站命令生成音频模块和包内 MP3，需接入自己的小站工程。
+用 `--mode dash` 或 `--mode sort` 切换示例。默认造型会随起跳、接蛋和结算改变动作。配对牌有挥手、抱蛋、摘星、玩水、戴花和晚安六种图案。用 `--egg`、`--frog` 可换成自己的透明 PNG 或 WebP。静态图会跟随角色移动，但不会单独动手脚。小站命令生成音频模块和包内 MP3，需接入自己的小站工程。
 
 ### 把本地笑声放进离线试玩版
 
@@ -69,6 +69,6 @@ python skills/naiwa-games/scripts/build.py game --mode dash --voice laugh.wav --
 
 ## 素材与许可
 
-示例用原创围巾蛋和耳机蛙作测试造型。游戏配乐与常规音效由 Sound 原创生成和后期编辑。外部笑声参考 [NaiWa-Universe 中的源文件](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，[收录站](https://naiwahub.com/zh/terms)未确认第三方录音的再分发许可。使用外部素材前请自行核实相应用途的权利。
+三款示例共用一套 [Canvas 角色绘制代码](skills/naiwa-games/assets/actors.js)。奶蛙和奶蛋都由代码绘制，游戏不需要加载图册或视频。游戏配乐与常规音效由 Sound 原创生成和后期编辑。外部笑声参考 [NaiWa-Universe 中的源文件](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，[收录站](https://naiwahub.com/zh/terms)未确认第三方录音的再分发许可。使用外部素材前请自行核实相应用途的权利。
 
 仓库按 [MITNC-1.1 · MIT + No Capture](LICENSE) 公开源码。该许可证包含适用对象与用途限制。它不为外部角色形象、录音或自行导入的素材授予许可。

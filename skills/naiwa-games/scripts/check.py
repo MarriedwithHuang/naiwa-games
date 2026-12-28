@@ -80,6 +80,16 @@ def verify():
             generate("game", "--mode", mode, "--out", path, "--no-voice")
             data = path.read_text(encoding="utf8")
             verify_scripts(data)
+            cfg = json.loads(re.search(r"^const cfg=(.+);$", data, re.M)[1])
+            require(cfg["mode"] == mode and cfg["player"] == "frog", "Unexpected lead " + mode)
+            require(cfg["frog"] is None and cfg["egg"] is None and "data:image/" not in data,
+                    "Default art must work without external images")
+            require("const pondCast=" in data and "pondCast(cfg.player," in data
+                    and "hero(" in (ASSETS/"modes"/(mode + ".js")).read_text(encoding="utf8"),
+                    "Missing frog renderer " + mode)
+            if mode == "sort":
+                require(all(name in data for name in ("挥手", "抱蛋", "摘星", "玩水", "戴花", "晚安")),
+                        "Missing matching card")
             require('src="https://' not in data and 'src="http://' not in data, "Remote dependency " + mode)
             expect = base64.b64encode((ASSETS / "audio" / (track + ".mp3")).read_bytes()).decode()
             require(expect in data, "Missing soundtrack " + mode)
