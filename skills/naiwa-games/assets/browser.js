@@ -26,6 +26,28 @@ function browserBackend(files, options) {
     }
     return decoded.get(id);
   }
+  async function loadMusic(bytes, signal) {
+    if (!ctx || closed || !(bytes instanceof ArrayBuffer) || !bytes.byteLength || bytes.byteLength>24*1024*1024) {
+      throw new Error('请选择不超过 24 MB 的音乐。');
+    }
+    const input=await ctx.decodeAudioData(bytes);
+    if (input.duration<1 || input.duration>480 || input.numberOfChannels>2)
+      throw new Error('请选择 1 秒到 8 分钟的单声道或立体声音乐。');
+    let peak=0;
+    for(let i=0;i<input.numberOfChannels;i++){
+      const data=input.getChannelData(i);
+      for(let j=0;j<data.length;j++)peak=Math.max(peak,Math.abs(data[j]));
+    }
+    if (peak<.001) throw new Error('没有检测到可播放的音乐。');
+    if (closed || signal?.aborted) throw new Error('已取消载入。');
+    // Keep pitch, timing and both channels. Only attenuate hot masters.
+    if(peak>.66)for(let i=0;i<input.numberOfChannels;i++){
+      const data=input.getChannelData(i);
+      for(let j=0;j<data.length;j++)data[j]*=.66/peak;
+    }
+    decoded.set('localMusic',Promise.resolve(input));
+    return Math.round(input.duration*1000);
+  }
   async function loadVoice(bytes, signal) {
     if (!ctx || closed || !(bytes instanceof ArrayBuffer) || !bytes.byteLength || bytes.byteLength>16*1024*1024) {
       throw new Error('请选择不超过 16 MB 的笑声文件。');
@@ -132,7 +154,8 @@ function browserBackend(files, options) {
     };
   }
   return {
-    unlock, voice, bind, loadVoice, state: () => closed ? 'closed' : ctx ? ctx.state : 'idle',
+    unlock, voice, bind, loadVoice, loadMusic, clearMusic:()=>decoded.delete('localMusic'),
+    state: () => closed ? 'closed' : ctx ? ctx.state : 'idle',
     dispose() {
       closed = true;
       decoded.clear();

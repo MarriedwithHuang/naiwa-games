@@ -77,13 +77,15 @@ def verify():
         tmp = Path(td)
         for mode, track in (("relay", "hop"), ("dash", "disco"), ("sort", "pond")):
             path = tmp / (mode + ".html")
-            generate("game", "--mode", mode, "--out", path, "--no-voice")
+            generate("game", "--mode", mode, "--out", path, "--no-voice", "--no-model")
             data = path.read_text(encoding="utf8")
             verify_scripts(data)
             cfg = json.loads(re.search(r"^const cfg=(.+);$", data, re.M)[1])
             require(cfg["mode"] == mode and cfg["player"] == "frog", "Unexpected lead " + mode)
-            require(cfg["frog"] is None and cfg["egg"] is None and "data:image/" not in data,
+            require(cfg["frog"] is None and cfg["egg"] is None and cfg["poses"] is None and "data:image/" not in data,
                     "Default art must work without external images")
+            require("poseDialog" in data and "musicDialog" in data and "goldModel.sheet" in data,
+                    "Local model/music controls missing")
             require("const pondCast=" in data and "pondCast(cfg.player," in data
                     and "hero(" in (ASSETS/"modes"/(mode + ".js")).read_text(encoding="utf8"),
                     "Missing frog renderer " + mode)
@@ -101,6 +103,23 @@ def verify():
                 used -= {"shield","block","warning"}
             require(used <= set(bank["effects"]), "Missing effects " + str(used-set(bank["effects"])))
             require(not roles.intersection(bank["effects"]), "Unexpected embedded voice")
+        studio_path = tmp / "studio.html"
+        subprocess.run([sys.executable, "-B", str(ROOT/"scripts/model.py"), "--out", str(studio_path)], check=True)
+        studio = studio_path.read_text(encoding="utf8")
+        require("const base=null;" in studio and "/*@" not in studio and "goldModel" in studio,
+                "Standalone studio must ship without a third-party GLB")
+        if (ASSETS/"local/frog-poses.webp").exists():
+            generate("game","--no-voice","--out",tmp/"posed.html")
+            model_cfg = json.loads(re.search(r"^const cfg=(.+);$", (tmp/"posed.html").read_text(encoding="utf8"), re.M)[1])
+            require(base64.b64decode(model_cfg["poses"].split(",")[1]) == (ASSETS/"local/frog-poses.webp").read_bytes(),
+                    "Bundled poses differ from local atlas")
+        generate("game","--poses",ASSETS/"bank.json","--out",tmp/"bad-atlas.html",ok=False)
+        if MEDIA:
+            generate("game","--no-voice","--no-model","--bgm",ASSETS/"audio/pond.mp3","--out",tmp/"bgm.html")
+            imported = (tmp/"bgm.html").read_text(encoding="utf8")
+            songs = json.loads(re.search(r"^const bank=(.+);$", imported, re.M)[1])["tracks"]
+            require(list(songs) == ["supplied"] and abs(songs["supplied"]["ms"]-30000) < 5, "Custom BGM build failed")
+        generate("game","--bgm",ASSETS/"bank.json","--out",tmp/"bad-bgm.html",ok=False)
         generate("listen","--out",tmp/"listen.html","--no-voice")
         listen = (tmp/"listen.html").read_text(encoding="utf8")
         verify_scripts(listen)

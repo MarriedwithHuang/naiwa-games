@@ -11,7 +11,9 @@ description: "制作、改造或调音以奶蛙、奶蛋（Naiwa / Naidan）为�
 
 「奶蛙爆笑」使用[有声片单的同一条录音](https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57)。源文件名是《奶蛙爆笑.mp4》。按[录音指纹和时长](references/sound.md)核对，保留来源名，不推断官方配音归属。查看 `assets/local/voice.json` 和用户提供的可用录音，本地已接入的版本直接沿用。**只用这一条爆笑**，保持原速原调。连击、翻牌、得分只播操作音。游戏结算用 `laugh`，试听台用 `full` 播放同一录音的全长。不要把开头再截成另一种角色音效。不要另配一条近似笑声，不要从用户的游戏录屏取材，也不要给奶蛋编造“官方声音”。
 
-没有音源时，保留网页的「载入爆笑原声」入口，向用户说明尚未内嵌。不能把只有配乐和操作音的页面说成已带原声。要公开分发时，另行核实声音许可，未经核实的录音只供本地核听，使用 `--no-voice` 导出并检查产物。绝不自动上传本地素材。
+没有音源时，保留网页的「载入爆笑原声」入口，向用户说明尚未内嵌。不能把只有配乐和操作音的页面说成已带原声。要公开分发时，另行核实声音许可，未经核实的录音只供本地核听，公开游戏使用 `--no-voice --no-model` 导出并检查产物。绝不自动上传本地素材。
+
+配乐另行核对。提到奶蛙常用的“结卢东南山”“苦修东南山”或植物大战僵尸版，先查[PVZ 版《东南苦行山》的版本记录](references/sound.md)。把它作为检索线索，不能凭标题认定同一音轨。只使用用户提供或有权访问的本地音乐。没有对应文件时保留内置配乐与「换配乐」入口，说明实际使用的音乐，不下载或仿写该曲。
 
 ## 核对角色原型
 
@@ -20,6 +22,7 @@ description: "制作、改造或调音以奶蛙、奶蛋（Naiwa / Naidan）为�
 - **奶蛙**看全身比例。小头、绿眼、浅色大肚皮，手臂垂在两侧，指尖深色，长腿分开，脚趾贴地。用正面确认五官和腿长，侧面确认肚子，背面确认轮廓。
 - **奶蛋**看金黄色蛋形、靠近顶端的绿眼和小嘴。整体没有外露手脚。用「原型取景」对照表情，再看重建的侧面与背面。
 - 查图先看[原型索引](references/characters.md)和[对照图册](references/characters.html)。本地有 `references/local/` 时按[清单](references/characters.json)读取高清图，否则提供指定原站链接。保留原图比例，区分原型取景、模型渲染和小图预览。只查图或核对声音时直接返回对应文件、来源和尺寸。
+- **示例的立体奶蛙只用[普通奶粉的粉色基模](https://naiwahub.com/zh/assets?character=pink&view=model)改黄。** 不直接使用网站的黄色模型、黄色 PNG 或录屏截图。优先检查 `assets/local/frog-poses.webp`。已有的图集直接用于本地试玩。需要重新制作时，按[模型工坊](references/integration.md)核对模型指纹、调色和导出动作。没有模型时明确告知用的是 Canvas 造型。
 - 图册供静态辨认。用特定角色制作游戏或动画时，须由用户提供对应的源素材。不要从图册自动提取角色、覆盖现有角色绑定或把原图打进公开包。
 
 ## 先选路线
@@ -31,20 +34,21 @@ description: "制作、改造或调音以奶蛙、奶蛋（Naiwa / Naidan）为�
 
 ## 快速制作
 
-以下命令从技能目录运行，输出换成项目中的新路径。默认构建只需 Python 3.9+ 标准库，无需联网。首次预处理单个录音文件时另需 FFmpeg。脚本会保护已有文件。另建项目或工作副本，勿直接修改已安装的技能来做某一款游戏。
+以下命令从技能目录运行，输出换成项目中的新路径。默认构建只需 Python 3.9+ 标准库，无需联网。预处理单个录音或用 `--bgm` 导入本地配乐时另需 FFmpeg。脚本会保护已有文件。另建项目或工作副本，勿直接修改已安装的技能来做某一款游戏。
 
 ```sh
 python scripts/build.py game --mode relay --out ../play.html
-python scripts/build.py game --mode dash --egg ../egg.png --frog ../frog.webp --out ../dash.html
+python scripts/build.py game --mode dash --out ../dash.html
+python scripts/model.py --out ../model.html
 python scripts/build.py game --mode sort --title "荷塘配对" --out ../pairs.html
 python scripts/build.py listen --out ../listen.html
 python scripts/build.py web --track hop --out ../naiwa-audio.js
 python scripts/build.py dy --track disco --out ../dy-project
 ```
 
-- `game` 生成可离线运行的单文件。奶蛙跳上荷叶找奶蛋（`relay`），换道接奶蛋（`dash`），或在翻牌中展示六种动作（`sort`）。三者共用 [角色绘制代码](assets/actors.js)。默认动作包括跳起、伸手接蛋和捧腹笑。换成静态图片后检查每张牌能否分辨。新玩法可复用 `web` 或 `dy` 的声音模块。
+- `game` 生成可离线运行的单文件。奶蛙跳上荷叶找奶蛋（`relay`），换道接奶蛋（`dash`），或在翻牌中展示六种动作（`sort`）。三者共用 [角色绘制代码](assets/actors.js)。需要在导出文件中固定动作或配乐时，用 `--poses` 和 `--bgm` 指定获准的本地素材。默认动作包括跳起、伸手接蛋和捧腹笑。换成静态图片后检查每张牌能否分辨。新玩法可复用 `web` 或 `dy` 的声音模块。
 - `listen` 提供三首原创配乐、十九枚操作和环境音效、原声试听与一局混音对照。已有游戏先试听现存声音，有合适的就保留。再补齐缺失事件和 BGM。不要让每一款作品共用同一首曲子。
-- 四种输出默认使用本地 `assets/local/` 里的原声包。可用 `--voice ../laugh.wav` 指定自己有权使用的录音，也能传入预处理好的原声目录。只把音效与配乐内嵌到公开样例时，明确传 `--no-voice`。实现细节见[原声接入](references/integration.md)。
+- 四种输出默认使用本地 `assets/local/` 里的原声包。可用 `--voice ../laugh.wav` 指定自己有权使用的录音，也能传入预处理好的原声目录。公开游戏传 `--no-voice --no-model`，不传 `--bgm` 或外部图片。其他公开输出传 `--no-voice`。实现细节见[原声接入](references/integration.md)。
 - `web` 生成自带音频数据的浏览器脚本。默认网页应可离线双击打开，手机用触摸、电脑用鼠标和键盘。不要依赖外部 CDN。
 - `dy` 只输出抖音小站用的音频模块和本地 MP3。涉及小站制作、转换、打包时，同时使用当前的 `douyin-interact-bridge-skill`，按实际端别读取对应规范，核对当前 CLI、包与验收报告。网页试听不能替代宿主验收。没有发布授权时不上传、不投稿。
 - 曲库不匹配新设定时，用可用的 Sound 原创生成流程制作新曲和专属音效，或使用用户提供的素材。新增配乐须为原创或用户提供的可用音乐。不要下载、转录或重制受保护的现成曲目。用户要求的角色原声单独处理。失败或缺件据实标注，保证已有可用声音不被占位文件覆盖。

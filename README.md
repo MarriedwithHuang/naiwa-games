@@ -10,6 +10,14 @@
 | 荷叶转黄时点一下或按空格起跳 | 点一下或按左右键换道，接住奶蛋 | 55 秒内找齐六对奶蛙 |
 | [relay.html](examples/relay.html) | [dash.html](examples/dash.html) | [sort.html](examples/sort.html) |
 
+## 把粉色模型调成奶蛙黄
+
+1. 从[普通奶粉的模型页](https://naiwahub.com/zh/assets?character=pink&view=model)辨认 `pink.glb`。本预设只接受这一版粉色基模。网页上的黄色模型、黄色角色 PNG 和录屏截图都不作为游戏模型输入。
+2. 在允许使用该文件的前提下，打开 [模型工坊](examples/model.html)，点「选择粉色 GLB」。拖动模型，切换「暖黄 / 原粉」看正面、背面和指尖。转换在浏览器本地完成。
+3. 选择「导出暖黄模型」得到站姿 GLB。选择「导出游戏动作」得到 48 帧透明 WebP。也可在任一游戏开始页点「模型」，直接选择粉色 GLB 或工坊导出的动作图集。页面刷新后恢复默认。
+
+手动配色把 `#E997A6` 调为 `#FFD553`，保留奶油色肚皮、深色指尖与脚掌、绿眼和原始网格。GLB 预览与动作渲染需要 WebGL 2。已导出的图集可直接在游戏中使用。公开版默认运行 Canvas 造型，不附带第三方模型、贴图或渲染图集。
+
 ## 奶蛙和奶蛋的原型图
 
 **[浏览 10 张原图](skills/naiwa-games/references/characters.md)**。图册只收录下列两个 Naiwa Hub 角色，打开后先看到奶蛙正面全身。每个角色都有正面、侧面、背面、三视图和原型取景。
@@ -35,6 +43,12 @@
 
 <img src="docs/listen.png" width="820" alt="试听台可以分别试听笑声、配乐和游戏音效">
 
+## 选择游戏配乐
+
+三款示例的开始页和结算页都有「换配乐」。选本地音频可以先试听，下一局循环播放，结算时停下。选「恢复内置」可换回原来的曲子。导入只在当前页面生效。
+
+PVZ 风格的《东南苦行山》是[配乐检索线索](skills/naiwa-games/references/sound.md)。公开包未收录这首曲子。需要导出自带音乐的离线版本时，可在有权使用本地音乐的前提下给 `game` 添加 `--bgm music.mp3`。
+
 ## 安装 Skill
 
 把 [skills/naiwa-games](skills/naiwa-games) 整个目录复制到 `~/.codex/skills/naiwa-games`。Windows 对应 `%USERPROFILE%\.codex\skills\naiwa-games`。已有同名技能时先备份，保留自己的录音与改动。新开会话后可以这样使用。
@@ -49,6 +63,7 @@
 
 ```sh
 python skills/naiwa-games/scripts/build.py game --mode relay --out build/play.html
+python skills/naiwa-games/scripts/model.py --out build/model.html
 python skills/naiwa-games/scripts/build.py listen --out build/listen.html
 python skills/naiwa-games/scripts/build.py web --track pond --out build/naiwa-audio.js
 python skills/naiwa-games/scripts/build.py dy --track disco --out build/dy
@@ -65,10 +80,10 @@ python skills/naiwa-games/scripts/check.py
 python skills/naiwa-games/scripts/build.py game --mode dash --voice laugh.wav --out build/local.html
 ```
 
-修改后要分享时，先确认素材许可。用 `--no-voice` 可跳过本地录音，建议导出到新目录。更多用法见[原声与音频接入](skills/naiwa-games/references/integration.md)、[选曲和触发时机](skills/naiwa-games/references/sound.md)及[玩法设计](skills/naiwa-games/references/gameplay.md)。
+修改后要分享时，先确认素材许可。公开示例用 `--no-voice --no-model` 跳过本地录音和模型动作，不传 `--bgm`、`--frog` 或 `--egg`，导出到新目录。更多用法见[原声与音频接入](skills/naiwa-games/references/integration.md)、[选曲和触发时机](skills/naiwa-games/references/sound.md)及[玩法设计](skills/naiwa-games/references/gameplay.md)。
 
 ## 素材与许可
 
-三款示例共用一套 [Canvas 角色绘制代码](skills/naiwa-games/assets/actors.js)。奶蛙和奶蛋都由代码绘制，游戏不需要加载图册或视频。游戏配乐与常规音效由 Sound 原创生成和后期编辑。外部笑声参考 [NaiWa-Universe 中的源文件](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，[收录站](https://naiwahub.com/zh/terms)未确认第三方录音的再分发许可。使用外部素材前请自行核实相应用途的权利。
+三款示例共用 [Canvas 角色绘制](skills/naiwa-games/assets/actors.js) 和[可选模型工具](skills/naiwa-games/assets/model.js)。运行游戏无须加载图册或视频。游戏配乐与常规音效由 Sound 原创生成和后期编辑。外部笑声参考 [NaiWa-Universe 中的源文件](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，[收录站](https://naiwahub.com/zh/terms)未确认第三方录音的再分发许可。使用外部素材前请自行核实相应用途的权利。
 
 仓库按 [MITNC-1.1 · MIT + No Capture](LICENSE) 公开源码。该许可证包含适用对象与用途限制。它不为外部角色形象、录音或自行导入的素材授予许可。

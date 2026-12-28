@@ -1,0 +1,84 @@
+<style>
+#musicDialog{background:#fffdf2;color:#143b4b;border:2px solid;border-radius:24px;padding:0;width:min(390px,92vw);max-height:90svh;overflow:auto;box-shadow:0 14px 55px #143b4b42;line-height:1.55}
+#musicDialog::backdrop{background:#102d40a3;backdrop-filter:blur(3px)}
+#musicDialog section{display:grid;padding:20px;gap:11px;min-width:0}
+#musicDialog h2,#musicDialog p{margin:0}
+#musicDialog h2{font-size:21px}
+#musicDialog p{font-size:13px}
+#musicDialog .song{background:#dff6eb;border-radius:16px;min-width:0;padding:12px 15px}
+#musicDialog strong{display:block;overflow-wrap:anywhere;font-size:17px}
+#musicDialog small{color:#28665e;font-size:12px}
+#musicDialog button{display:block;position:static;width:auto;min-height:41px;font-size:14px;border-width:1.5px;border-radius:22px;padding:6px 11px;box-shadow:0 2px 0 #143b4b}
+#musicDialog #musicChoose{background:#ffdd68}
+#musicDialog button[hidden],#musicMsg:empty{display:none}
+#musicDialog button:disabled{opacity:.56;cursor:wait}
+#musicDialog .controls{display:flex;gap:9px}
+#musicDialog .controls button{flex:1}
+#musicDialog #musicExit{background:#163e4d;color:#fffdf2;box-shadow:none}
+#musicMsg{color:#944431}
+</style>
+<dialog id="musicDialog" aria-labelledby="musicHeading">
+<section>
+<h2 id="musicHeading">游戏配乐</h2>
+<div class="song"><small id="musicSource"></small><strong id="musicName"></strong></div>
+<div class="controls">
+<button type="button" id="musicPreview">▶ 试听</button>
+<button type="button" id="musicReset" hidden>恢复内置</button>
+</div>
+<button type="button" id="musicChoose">选择本地音乐</button>
+<input id="musicFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
+<p>选择有权使用的音频，仅在此页播放。不会上传，刷新后恢复内置配乐。结算时音乐停下，爆笑单独播放。</p>
+<p role="status" id="musicMsg"></p>
+<button type="button" id="musicExit">返回游戏</button>
+</section>
+</dialog>
+<script>
+function musicPanel(mixer, changed){
+  const el=id=>document.getElementById(id);
+  const dialog=el('musicDialog'),choose=el('musicChoose'),preview=el('musicPreview');
+  const file=el('musicFile'),reset=el('musicReset'),msg=el('musicMsg');
+  let pending=null;
+  function paint(){
+    const s=mixer.status(), song=mixer.bank.tracks[s.track],local=s.track==='localMusic';
+    el('musicSource').textContent=(local?'本地音乐':'内置配乐')+' · '+(song.ms/1000).toFixed(1)+' 秒';
+    el('musicName').textContent=song.name;
+    reset.hidden=!local;
+    preview.textContent=s.wanted?'■ 停止试听':'▶ 试听';
+    choose.disabled=preview.disabled=reset.disabled=!!pending;
+  }
+  function stop(){
+    if(pending)pending.abort();
+    pending=null;mixer.stop();paint();changed();
+  }
+  function play(){
+    if(mixer.status().music){mixer.play();msg.textContent=''}
+    else msg.textContent='音乐已静音。返回游戏后点右上角「音乐」即可开启。';
+    paint();
+  }
+  choose.onclick=()=>{mixer.unlock();file.value='';file.click()};
+  preview.onclick=()=>{if(mixer.status().wanted)stop();else play()};
+  reset.onclick=()=>{stop();mixer.restoreMusic();msg.textContent='';paint();changed()};
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f||pending||!dialog.open)return;
+    mixer.unlock();mixer.stop();
+    const token=pending=new AbortController();paint();
+    try{
+      msg.textContent='正在读取本地音乐…';
+      if(!f.size||f.size>24*1024*1024)throw new Error('请选择不超过 24 MB 的音乐。');
+      const bytes=await f.arrayBuffer();
+      if(pending!==token)return;
+      await mixer.loadMusic(bytes,f.name.replace(/\.[^.]+$/,'')||'自选配乐',token.signal);
+      if(pending!==token)return;
+      changed();play();
+    }catch(e){
+      if(pending===token)msg.textContent=e.name==='EncodingError'?'解码失败，原配乐已保留。请尝试 MP3 或 WAV。':e.message;
+    }finally{
+      if(pending===token){pending=null;paint()}
+      file.value='';
+    }
+  };
+  el('musicExit').onclick=()=>dialog.close();
+  dialog.addEventListener('close',stop);
+  return ()=>{if(!dialog.open){msg.textContent='';paint();dialog.showModal()}};
+}
+</script>

@@ -352,6 +352,7 @@ function makeMixer(bank, backend, options) {
   const clock = () => Date.now();
   const mix = { music: clamp(options.music, .46), fx: clamp(options.fx, .78) };
   let selected = Object.keys(bank.tracks)[0], wanted = false, music = null, disposed = false;
+  const originalTrack = selected;
   let downUntil = 0, quietUntil = 0, timer, unbind, musicHold = false;
   function lowered() { return downUntil > clock(); }
   function level() { return mix.music * (quietUntil > clock() ? 0 : lowered() ? .5 : 1); }
@@ -470,6 +471,22 @@ function makeMixer(bank, backend, options) {
     recent.delete('reaction');
     Object.assign(bank.effects, info);
   }
+  async function loadMusic(bytes, name, signal) {
+    if (disposed || !backend.loadMusic) throw new Error('此平台需在构建时指定配乐。');
+    backend.unlock();
+    const ms = await backend.loadMusic(bytes,signal);
+    if (disposed || signal?.aborted) return;
+    stop();
+    bank.tracks.localMusic = {name, ms, style:'本地导入'};
+    selected = 'localMusic';
+  }
+  function restoreMusic() {
+    if (disposed || !backend.clearMusic) return;
+    stop();
+    backend.clearMusic();
+    delete bank.tracks.localMusic;
+    selected = originalTrack;
+  }
   function status() {
     return { ...mix, track: selected, wanted, paused: !!holds.size, disposed,
       active: !!(music && music.active()), musicPaused: musicHold, time: music ? music.time() : 0,
@@ -485,7 +502,7 @@ function makeMixer(bank, backend, options) {
   unbind = backend.bind(hold);
   return {
     bank, unlock, play, stop, reset, sfx: id=>sfx(id), preview: id=>sfx(id,true),
-    setMix, status, dispose, loadVoice,
+    setMix, status, dispose, loadVoice, loadMusic, restoreMusic,
     pauseMusic() { musicHold = true; sync(); },
     combo(n) { return sfx('combo' + Math.max(1, Math.min(4, Math.trunc(n) || 1))); },
     pause() { hold('user', true); },
@@ -521,6 +538,28 @@ function browserBackend(files, options) {
       decoded.set(id, promise);
     }
     return decoded.get(id);
+  }
+  async function loadMusic(bytes, signal) {
+    if (!ctx || closed || !(bytes instanceof ArrayBuffer) || !bytes.byteLength || bytes.byteLength>24*1024*1024) {
+      throw new Error('请选择不超过 24 MB 的音乐。');
+    }
+    const input=await ctx.decodeAudioData(bytes);
+    if (input.duration<1 || input.duration>480 || input.numberOfChannels>2)
+      throw new Error('请选择 1 秒到 8 分钟的单声道或立体声音乐。');
+    let peak=0;
+    for(let i=0;i<input.numberOfChannels;i++){
+      const data=input.getChannelData(i);
+      for(let j=0;j<data.length;j++)peak=Math.max(peak,Math.abs(data[j]));
+    }
+    if (peak<.001) throw new Error('没有检测到可播放的音乐。');
+    if (closed || signal?.aborted) throw new Error('已取消载入。');
+    // Keep pitch, timing and both channels. Only attenuate hot masters.
+    if(peak>.66)for(let i=0;i<input.numberOfChannels;i++){
+      const data=input.getChannelData(i);
+      for(let j=0;j<data.length;j++)data[j]*=.66/peak;
+    }
+    decoded.set('localMusic',Promise.resolve(input));
+    return Math.round(input.duration*1000);
   }
   async function loadVoice(bytes, signal) {
     if (!ctx || closed || !(bytes instanceof ArrayBuffer) || !bytes.byteLength || bytes.byteLength>16*1024*1024) {
@@ -628,7 +667,8 @@ function browserBackend(files, options) {
     };
   }
   return {
-    unlock, voice, bind, loadVoice, state: () => closed ? 'closed' : ctx ? ctx.state : 'idle',
+    unlock, voice, bind, loadVoice, loadMusic, clearMusic:()=>decoded.delete('localMusic'),
+    state: () => closed ? 'closed' : ctx ? ctx.state : 'idle',
     dispose() {
       closed = true;
       decoded.clear();
@@ -636,7 +676,7 @@ function browserBackend(files, options) {
     }
   };
 }
-window.createNaiwaAudio=function(options={}) { const b={...bank,effects:{...bank.effects}}; return makeMixer(b,browserBackend(files,options),options); };
+window.createNaiwaAudio=function(options={}) { const b={...bank,tracks:{...bank.tracks},effects:{...bank.effects}}; return makeMixer(b,browserBackend(files,options),options); };
 })();
 </script>
 <script>

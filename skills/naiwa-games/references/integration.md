@@ -14,13 +14,36 @@
 
 三条配乐的 ID 是 `hop`、`disco`、`pond`。网页与小站模块默认选一首配乐和 19 种普通音效。按需添加 `--effects launch,plop,combo1,combo2,combo3,combo4,shield,warning,block,win,fail`，只写出这些音效。调用 `combo()` 时保留四个档位。
 
+## 奶蛙模型工坊
+
+```sh
+python scripts/model.py --out ../model.html
+python scripts/model.py --pink ../pink.glb --out ../personal-model.html
+python scripts/build.py game --mode relay --poses ../frog-poses.webp --out ../local.html
+python scripts/build.py game --mode dash --bgm ../music.mp3 --out ../music-game.html
+python scripts/build.py game --mode sort --no-voice --no-model --out ../public.html
+```
+
+选择[普通奶粉](https://naiwahub.com/zh/assets?character=pink&view=model)的原始粉色 GLB，5,717,996 字节，SHA-256 为 `5677d298601df1b5e6643940a1d528370c6109c823f5c45d13c62051eae349fb`。不用该站黄色模型。打开[模型工坊模板](../assets/studio.html)前先用 [model.py](../scripts/model.py) 构建。默认页面只含代码。`--pink` 会将本机模型内嵌到输出，注意分发范围。
+
+- [模型脚本](../assets/model.js) 将身体主色从 `#E997A6` 调到 `#FFD553`，按两条原始渐变重算交界处的颜色。肚皮 `#DFD2C3`，指尖与脚掌 `#554E46`，眼睛和嘴的材质不改。站姿 GLB 有 208,218 个三角面，保持顶点、法线、UV 和索引。它不含骨骼动画。
+- 站姿、挥手、起跳、换道、抱蛋与爆笑可旋转查看。预览用网格变形和分开控制的手臂，保留源模型的手指。用支持 WebGL 2 的 Chrome 或 Edge 导出动作。图集 6 列 8 行、每帧 384 × 384，整体 2304 × 3072，透明 WebP。游戏按事件选帧，脚底保持同一基线，游戏运行不要求每帧渲染模型。
+- 在本地把图集保存为 `assets/local/frog-poses.webp` 后，`game` 默认内嵌它。也可显式传 `--poses`。`--frog` 指定单张静态图时忽略图集。`--no-model` 强制跳过本机图集。三项不同时使用。公开游戏点「模型」可在本机读取指定的原始粉色 GLB 或动作图集。导入错误保持原来的造型。
+- [素材站条款](https://naiwahub.com/zh/terms)没有给出统一的第三方素材再分发许可。图册只用于查图，公开仓库和安装包不带 GLB、外部贴图、个人录音或烘焙动作。
+
+## 音乐和笑声分开导入
+
+游戏开始页和结算页的「换配乐」只读取本地文件。选择后试听，开始游戏后同一曲目循环。恢复内置或刷新即可解除。「换笑声」只处理角色音效。换曲不会取代爆笑，结算时仍先停配乐。
+
+网页导入适合 1 秒至 8 分钟、24 MB 以内的单声道或立体声音频。常用格式为 MP3、WAV、M4A，实际取决于浏览器解码器。`game --bgm` 用 FFmpeg 预处理本地音乐，不与 `--track` 同用。它会将音乐写入游戏，`--no-voice` 只控制笑声，不能移除显式导入的配乐。
+
 ## 处理原声
 
 - 试听台和示例都带[导入窗口](../assets/voice.html)。未内嵌录音时，主动选择「载入片单原声」会从 GitHub 官方 API 或原文件地址读取指定的非音乐短片，核对 SHA-256，只在当前页面解码。网络、校验或浏览器解码失败时选「选择本地文件」，支持浏览器能解码的 MP3、WAV、M4A 等。不会上传文件。页面刷新后清除本次导入。
 - 要让本地项目断网也能直接播放，给任一构建命令加 `--voice ../laugh.wav`。用自己有权使用的干净笑声，输入不超过 16 MB。预处理读取最初 30 秒，跳过开头静音，再保留最多 15 秒，绝不变速变调。素材太短时按实际长度截取。请勿把背景歌曲和其他声音混进角色音效。
 - 多次复用时执行 `python scripts/voice.py ../laugh.wav --out ../my-voice`，然后用 `--voice ../my-voice`。只在预处理单个源文件时需要 FFmpeg。保留整个原声目录和校验清单。仅本机常用时可将准备好的目录放在 `assets/local/`，后续构建自动使用。显式传 `--voice` 优先于本机默认目录。公共版不附带个人录音。
 - 原声包只含结算用的 `laugh` 和试听用的 `full`。使用 `--effects` 后也要显式选中所需的角色 ID。连续命中只用 `audio.combo(chain)`。在结算事件暂停音乐，间隔约 0.64 秒后确认仍在结算页，再调用 `audio.sfx('laugh')`。浏览器自定义入口可在点击时解锁后调用 `await audio.loadVoice(await file.arrayBuffer())`，再检查 `audio.bank.effects.laugh`。小站用构建期素材，不用网页载入窗口。
-- 发布前用 `--no-voice` 向全新目录导出，检查 `audio.bank` 和打包清单。旧目录中的嵌入式 HTML 和 MP3 不会自动清空。短片许可另行核实，不能用代码许可证覆盖网络声音。
+- 发布前游戏用 `--no-voice --no-model`，其他声音输出用 `--no-voice`，向全新目录导出，检查 `audio.bank` 和打包清单。旧目录中的嵌入式 HTML 和 MP3 不会自动清空。短片许可另行核实，不能用代码许可证覆盖网络声音。
 
 示例由[页面骨架](../assets/game.html)、[奶蛙和奶蛋](../assets/actors.js)、[场景](../assets/draw.js)、[跳跃](../assets/modes/relay.js)、[换道](../assets/modes/dash.js)、[配对](../assets/modes/sort.js) 和声音模块拼成。调整机制时复制源文件，在副本里改动并重新构建。三个模板共用同一套操作和声音生命周期。
 

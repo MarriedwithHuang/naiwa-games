@@ -6,6 +6,7 @@ function makeMixer(bank, backend, options) {
   const clock = () => Date.now();
   const mix = { music: clamp(options.music, .46), fx: clamp(options.fx, .78) };
   let selected = Object.keys(bank.tracks)[0], wanted = false, music = null, disposed = false;
+  const originalTrack = selected;
   let downUntil = 0, quietUntil = 0, timer, unbind, musicHold = false;
   function lowered() { return downUntil > clock(); }
   function level() { return mix.music * (quietUntil > clock() ? 0 : lowered() ? .5 : 1); }
@@ -124,6 +125,22 @@ function makeMixer(bank, backend, options) {
     recent.delete('reaction');
     Object.assign(bank.effects, info);
   }
+  async function loadMusic(bytes, name, signal) {
+    if (disposed || !backend.loadMusic) throw new Error('此平台需在构建时指定配乐。');
+    backend.unlock();
+    const ms = await backend.loadMusic(bytes,signal);
+    if (disposed || signal?.aborted) return;
+    stop();
+    bank.tracks.localMusic = {name, ms, style:'本地导入'};
+    selected = 'localMusic';
+  }
+  function restoreMusic() {
+    if (disposed || !backend.clearMusic) return;
+    stop();
+    backend.clearMusic();
+    delete bank.tracks.localMusic;
+    selected = originalTrack;
+  }
   function status() {
     return { ...mix, track: selected, wanted, paused: !!holds.size, disposed,
       active: !!(music && music.active()), musicPaused: musicHold, time: music ? music.time() : 0,
@@ -139,7 +156,7 @@ function makeMixer(bank, backend, options) {
   unbind = backend.bind(hold);
   return {
     bank, unlock, play, stop, reset, sfx: id=>sfx(id), preview: id=>sfx(id,true),
-    setMix, status, dispose, loadVoice,
+    setMix, status, dispose, loadVoice, loadMusic, restoreMusic,
     pauseMusic() { musicHold = true; sync(); },
     combo(n) { return sfx('combo' + Math.max(1, Math.min(4, Math.trunc(n) || 1))); },
     pause() { hold('user', true); },

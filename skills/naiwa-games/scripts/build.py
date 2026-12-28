@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 sys.dont_write_bytecode = True
-from voice import PARTS, sounds
+from voice import PARTS, convert, sounds
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BANK = json.loads((ASSETS / "bank.json").read_text(encoding="utf-8"))
@@ -41,6 +41,42 @@ def graphic(path):
     return "data:image/" + kind + ";base64," + b64(data)
 
 
+def poses(opt):
+    if opt.no_model or opt.frog:
+        return None
+    file = opt.poses.expanduser() if opt.poses else ASSETS / "local" / "frog-poses.webp"
+    if not opt.poses and not file.is_file():
+        return None
+    raw = file.read_bytes()
+    if (not 30 < len(raw) <= 8 * 1024 * 1024 or raw[:4] != b"RIFF" or raw[8:16] != b"WEBPVP8X"
+            or int.from_bytes(raw[24:27], "little") != 2303 or int.from_bytes(raw[27:30], "little") != 3071):
+        raise ValueError("请使用模型工坊输出的 2304 × 3072 透明 WebP 动作图集。")
+    return "data:image/webp;base64," + b64(raw)
+
+
+def local_music(path):
+    if not path.is_file() or not 0 < path.stat().st_size <= 24 * 1024 * 1024:
+        raise ValueError("请选择不超过 24 MB 的本地音乐。")
+    raw = path.read_bytes()
+    fmt = {b"RIFF":"wav", b"OggS":"ogg", b"fLaC":"flac"}.get(raw[:4])
+    if raw[4:8] == b"ftyp":
+        fmt = "mov"
+    if raw.startswith(b"ID3") or (len(raw) > 1 and raw[0] == 255 and raw[1] & 224 == 224):
+        fmt = "mp3"
+    if not fmt:
+        raise ValueError("请选择本地 MP3、WAV、M4A、FLAC 或 Ogg 音乐。")
+    pcm = convert(["-f", fmt, "-i", "pipe:0", "-map", "0:a:0", "-t", "481", "-vn",
+                   "-ar", "44100", "-ac", "2", "-f", "s16le"], raw)
+    ms = round(1000 * len(pcm) / (4 * 44100))
+    if not 1000 <= ms <= 480000:
+        raise ValueError("配乐时长需在 1 秒和 8 分钟之间。")
+    if not any(abs(x)>32 for x in memoryview(pcm).cast("h")):
+        raise ValueError("配乐中没有检测到声音。")
+    mp3 = convert(["-f", "s16le", "-ar", "44100", "-ac", "2", "-i", "pipe:0",
+                   "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "160k", "-f", "mp3"], pcm)
+    return ms, mp3
+
+
 def sound_bundle(tracks, effects, target, extra):
     items = list(dict.fromkeys(effects))
     if not items or any(tag not in BANK["effects"] for tag in items):
@@ -69,7 +105,7 @@ def sound_bundle(tracks, effects, target, extra):
         raw += "export function createNaiwaAudio(options={}) { return makeMixer(bank,dyBackend(files,options),options); }\n"
     else:
         raw += "(function(){\n'use strict';\n" + body + core + content("browser.js")
-        raw += "window.createNaiwaAudio=function(options={}) { const b={...bank,effects:{...bank.effects}}; return makeMixer(b,browserBackend(files,options),options); };\n})();\n"
+        raw += "window.createNaiwaAudio=function(options={}) { const b={...bank,tracks:{...bank.tracks},effects:{...bank.effects}}; return makeMixer(b,browserBackend(files,options),options); };\n})();\n"
     return raw, copies
 
 
@@ -91,7 +127,11 @@ def main():
             p.add_argument("--mode", choices=list(PRESETS), default="relay")
             p.add_argument("--title", help="短标题，建议 2 到 7 字")
             p.add_argument("--egg", type=Path, help="用户提供的透明奶蛋 PNG 或 WebP")
-            p.add_argument("--frog", type=Path, help="用户提供的透明奶蛙 PNG 或 WebP")
+            group = p.add_mutually_exclusive_group()
+            group.add_argument("--frog", type=Path, help="用户提供的透明奶蛙 PNG 或 WebP")
+            group.add_argument("--poses", type=Path, help="模型工坊导出的 48 帧透明 WebP 动作图集")
+            group.add_argument("--no-model", action="store_true", help="忽略本地动作图集，使用 Canvas 造型")
+            p.add_argument("--bgm", type=Path, help="仅本次使用的本地配乐，需要 FFmpeg")
         if command in ("web", "dy"):
             p.add_argument("--effects", help="按英文逗号选音效 ID，默认包含全部音效")
     opt = cli.parse_args()
@@ -107,6 +147,12 @@ def main():
         track, label, tags = PRESETS[opt.mode]
         tracks, effects = [opt.track or track], tags.split()
         effects += list(extra)
+        if opt.bgm:
+            if opt.track:
+                cli.error("--bgm 与 --track 只能选一个。")
+            ms, extra["supplied"] = local_music(opt.bgm.expanduser())
+            tracks = ["supplied"]
+            BANK["tracks"]["supplied"] = dict(name="项目配乐", ms=ms, style="本地导入")
     elif target != "listen":
         tracks = [opt.track or tracks[0]]
         if opt.effects is not None:
@@ -128,8 +174,12 @@ def main():
         if out.suffix.lower() != ext:
             cli.error("请将输出扩展名设为 " + ext)
         if target == "game":
-            settings = {"mode": opt.mode, "player": "frog", "title": opt.title or label, "egg": graphic(opt.egg), "frog": graphic(opt.frog)}
+            settings = {"mode": opt.mode, "player": "frog", "title": opt.title or label,
+                        "egg": graphic(opt.egg), "frog": graphic(opt.frog), "poses": poses(opt)}
             template = content("game.html").replace("/*@AUDIO@*/", code)
+            template = template.replace("<!--@MUSIC@-->", content("music.html"))
+            role = content("poses.html").replace("/*@MODEL@*/", content("model.js"))
+            template = template.replace("<!--@POSES@-->", role)
             template = template.replace("/*@DRAW@*/", content("actors.js") + content("draw.js"))
             template = template.replace("/*@MODE@*/", content("modes/" + opt.mode + ".js"))
             code = template.replace("/*@SETTINGS@*/", js(settings))
@@ -141,6 +191,8 @@ def main():
     root = ASSETS.parent.resolve()
     for path in files:
         dest = path.resolve()
+        if target == "game" and any(p and p.expanduser().resolve() == dest for p in (opt.egg, opt.frog, opt.poses, opt.bgm)):
+            raise ValueError("输出不能覆盖输入的角色或配乐文件。")
         if (opt.voice and pack.is_file() and pack.resolve()==dest) or (pack.is_dir() and pack.resolve() in dest.parents):
             raise ValueError("输出文件不能覆盖原声音源或写入原声包目录。")
         if root in dest.parents or dest == root:
@@ -153,6 +205,9 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     mode = "含本地录音，仅用于已获授权的范围" if set(extra).intersection(effects) else "未内嵌角色录音"
+    if target == "game":
+        mode += "，包含本地动作图集" if settings["poses"] else ""
+        mode += "，包含本地配乐" if opt.bgm else ""
     print(f"{out.resolve()}  |  {len(tracks)} BGM + {len(set(effects))} SFX  |  {sum(map(len,files.values())):,} bytes  |  {mode}")
 
 

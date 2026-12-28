@@ -216,6 +216,25 @@ const pondCast=(()=>{
     }
     return stills.get(key);
   }
+  // Pre-rendered 3D poses use a square tile with a constant foot anchor.
+  // The model renderer saves 6 columns of 384 px and 8 rows in one WebP.
+  function posed(g,p,atlas){
+    const step=(x,n)=>Math.round(unit(x||0)*n);
+    const fixed={挥手:42,抱蛋:43,摘星:44,玩水:45,戴花:46,晚安:47,cover:44};
+    const look=calm?0:p.look||0;
+    let i=4+Math.round(Math.min(1,Math.max(-1,look))*4);
+    if(p.still in fixed)i=fixed[p.still];
+    else if(p.fold>.03&&p.open>.3)i=31+step((p.open-.42)/.58,5);
+    else if(p.fold>.08)i=24+Math.max(1,step(p.fold,6));
+    else if(p.lift>.06||p.cheer>.05)i=9+Math.max(1,step(Math.max(p.lift||0,p.cheer||0),8));
+    else if(Math.abs(p.step||0)>.09){
+      i=36+Math.max(1,step(Math.abs(p.step),5));
+      if(p.step<0)g.scale(-1,1);
+    }else if(p.wave>.10)i=17+Math.max(1,step(p.wave,7));
+    else if(p.closed||(!calm&&Math.sin(now*1.87)>.99))i=9;
+    const size=100/.925;
+    g.drawImage(atlas,i%6*384,Math.floor(i/6)*384,384,384,-size/2,(100-size)/2,size,size);
+  }
   return function actor(id,x,ground,height,p={}){
     ctx.save();
     ctx.translate(x,ground);
@@ -223,7 +242,9 @@ const pondCast=(()=>{
     if(p.tilt)ctx.rotate(p.tilt);
     ctx.scale(size,size);ctx.translate(0,-100);
     const art=sprites[id];
-    if(art){
+    if(id==='frog'&&sprites.poses){
+      posed(ctx,p,sprites.poses);
+    }else if(art){
       const h=100*art.naturalHeight/Math.max(art.naturalHeight,art.naturalWidth);
       const w=h*art.naturalWidth/art.naturalHeight;
       ctx.drawImage(art,-w/2,100-h,w,h);

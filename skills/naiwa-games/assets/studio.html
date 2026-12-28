@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>奶蛙模型工坊</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;--ink:#193230;--muted:#627471;--line:#d5dfd8;--leaf:#296858;color:var(--ink);background:#f3f4ed}
+body{margin:0;padding:0 5vw 24px}
+body>header,main,footer{max-width:1100px;margin:auto}
+header,.row,footer,.seg,.badge,.choice,.tools,header a{display:flex;align-items:center;gap:10px}
+header,footer,.row{justify-content:space-between}
+header{height:84px}
+header b{font-weight:900;letter-spacing:.8px;display:flex;gap:10px;align-items:center}
+header a,footer a{color:var(--leaf);font-weight:650}
+header a{text-decoration:none;font-size:13px}
+svg{display:block}
+main{display:grid;grid-template-columns:1.62fr 1fr;align-items:stretch;background:#fff;border-radius:30px;box-shadow:0 12px 35px #17372a09;overflow:hidden}
+.stage{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:510px;background:radial-gradient(ellipse at 45% 35%,#f5fbf5,#e4eee8 60%,#d7e5de)}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#3f776924 .85px,transparent 1px);background-size:21px 21px;mask-image:linear-gradient(135deg,black,transparent 46%,transparent 60%,#0008)}
+.easel{display:grid;place-items:center;width:100%;align-self:stretch;position:relative}
+#viewport{display:block;position:absolute;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-5px}
+#viewport:active{cursor:grabbing}
+.shadow{position:absolute;width:52%;height:6%;background:radial-gradient(ellipse closest-side,#193e3145,transparent);border-radius:50%;top:83%;pointer-events:none}
+.badge,.tools,.hint{position:absolute;z-index:2}
+.badge{top:20px;left:23px;gap:7px;font-size:12px;color:#376259;font-weight:700;letter-spacing:.5px}
+.badge::before{content:"";width:7px;height:7px;background:#439675;border-radius:50%}
+.tools{bottom:19px;left:50%;transform:translateX(-50%);gap:3px;border-radius:24px;background:#ffffffcb;padding:4px}
+.hint{position:absolute;z-index:2;top:20px;right:23px;font-size:12px;color:#466a61}
+button{cursor:pointer;color:inherit;background:#f9fbf8;border:1px solid var(--line);font:inherit;font-weight:650;border-radius:15px;min-height:42px;padding:8px 15px;transition:background .12s,color .12s,transform .12s}
+button:focus-visible,a:focus-visible{outline:3px solid #f39332;outline-offset:3px}
+button:hover{background:#e7f1e9}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.5;cursor:progress}
+[hidden]{display:none!important}
+.tools button,.seg button{font-size:13px;border:0;background:transparent;min-height:32px;white-space:nowrap;border-radius:19px;padding:6px 15px}
+.tools button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:white}
+aside{padding:30px 32px 27px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+aside header{height:auto}
+h1{font-size:30px;line-height:1.2;margin:0;font-weight:850}
+h2{font-size:15px;margin:0 0 12px}
+p,footer{font-size:13px;line-height:1.7;color:var(--muted)}
+p{margin:10px 0 0}
+.seg{background:#eff4f0;padding:3px;gap:1px;border-radius:22px}
+.seg button{padding:4px 11px}
+.group{padding:19px 0;border-bottom:1px solid #e6eae5}
+.choice{gap:7px;display:grid;grid-template-columns:repeat(3,1fr)}
+.choice button{font-size:13px;min-height:36px;background:white;padding:6px 4px;border-radius:12px}
+.choice button[aria-pressed=true]{background:#ffebaa;border-color:#edc952}
+.swatch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;color:#52625e;font-size:13px;line-height:26px}
+.swatch i{display:inline-block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000000c}
+code{font-family:Consolas,monospace;font-size:12px;color:#465d57}
+.actions{padding-top:19px;display:grid;gap:10px}
+.actions button{font-size:14px;width:100%;display:flex;justify-content:center;align-items:center;gap:8px}
+.actions #saveGlb,#pick{background:#ffda64;border-color:#ffda64}
+.actions #saveGlb:hover,#pick:hover{background:#ffcf38}
+#message{font-size:13px;min-height:21px;margin:7px 0 0;color:#22584f}
+#message[data-error="1"]{color:#b74125}
+#entry{max-width:340px;position:relative;margin:20px;text-align:center}
+#entry h2{font-size:23px}
+#entry svg{margin:0 auto 22px}
+#entry p{font-size:14px;margin-bottom:20px}
+#entry a{color:var(--leaf)}
+#entry button{font-size:14px;min-width:160px}
+footer{padding:18px 2px;font-size:12px}
+footer button{font-size:12px;white-space:nowrap;border:0;background:none;padding:0;min-height:26px;color:var(--leaf);text-decoration:underline}
+@media(max-width:920px){main{grid-template-columns:1.35fr 1fr}aside{padding:24px 22px}body{padding:0 3vw 22px}}
+@media(max-width:700px){body{padding:0 12px 22px}header{height:62px;padding:0 4px}header b{font-size:14px}header a{font-size:12px}main{grid-template-columns:1fr;border-radius:24px}.stage{min-height:320px;height:min(48svh,445px)}aside{padding:19px 19px 12px}h1{font-size:24px}.group{padding:13px 0}.badge{top:14px;left:16px}.hint{top:14px;right:16px}.tools{bottom:11px}footer{align-items:flex-start}footer button{padding:0 6px}.swatch{line-height:23px}}
+</style></head>
+<body>
+<header>
+<b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="11" fill="#193230"/><path d="M8 23c-2-5 3-9 4-14s8-5 9 0c0 5 6 10 3 14-3 4-13 4-16 0" fill="#ffd553"/><circle cx="14" cy="10" r="1.4" fill="#274e39"/><circle cx="19" cy="10" r="1.4" fill="#274e39"/><ellipse cx="16" cy="20" rx="5.7" ry="4" fill="#fff0cc"/></svg>奶蛙模型工坊</b>
+<a href="https://naiwahub.com/zh/assets?character=pink&amp;view=model" target="_blank" rel="noreferrer">普通奶粉 · 模型来源 ↗</a>
+</header>
+<main>
+<section class="stage" aria-label="模型预览">
+<div class="easel" id="live" hidden><div class="shadow" id="shadow"></div><canvas id="viewport" aria-label="拖动旋转模型，方向键调整，Home 回到正面" tabindex="0"></canvas>
+<span class="badge" id="viewlabel">暖黄</span><span class="hint">拖动旋转</span>
+<div class="tools" id="angles"><button data-turn="0" aria-pressed="true">正面</button><button data-turn="90">侧面</button><button data-turn="180">背面</button><button data-turn="-36">斜侧</button></div></div>
+<div id="entry"><svg width="92" height="79" viewBox="0 0 92 79" aria-hidden="true"><path d="M9 18 46 1l37 17v43L46 78 9 61Z" fill="#fffdf7"/><path d="m46 8 30 14-30 14-30-14Z" fill="#e997a6"/><path d="M16 28 43 41v28L16 56Z" fill="#ffd553"/><path d="M49 41 76 28v28L49 69Z" fill="#d8ac3e"/></svg>
+<h2>从粉色模型开始</h2>
+<p>选择 <a href="https://naiwahub.com/zh/assets?character=pink&amp;view=model" target="_blank" rel="noreferrer">普通奶粉</a> 的 pink.glb。工坊会核对原文件，按指定配色替换粉色，再生成可以带进游戏的动作图集。</p>
+<button id="pick">选择粉色 GLB</button></div>
+</section>
+<aside>
+<div class="row"><h1>奶蛙</h1><div class="seg" id="palette"><button data-tint="gold" aria-pressed="true">暖黄</button><button data-tint="pink" aria-pressed="false">原粉</button></div></div>
+<p id="meshline">普通奶粉基模　·　208,218 个三角面</p>
+<section class="group"><h2>模型配色</h2>
+<div class="swatch"><i id="tone" style="background:#ffd553"></i>身体<code id="toneHex">#FFD553</code></div>
+<div class="swatch"><i style="background:#dfd2c3"></i>肚皮<code>#DFD2C3</code></div>
+<div class="swatch"><i style="background:#554e46"></i>指尖与脚掌<code>#554E46</code></div>
+</section>
+<section class="group"><h2>游戏动作</h2><div id="moves" class="choice">
+<button data-pose="4" aria-pressed="true">站立</button><button data-pose="24">挥手</button><button data-pose="17">起跳</button>
+<button data-pose="41">换道</button><button data-pose="30">抱蛋</button><button data-pose="36">爆笑</button></div>
+<p>GLB 保留原始网格与站姿。游戏动作单独导出为 48 帧透明 WebP 图集。</p>
+</section>
+<div class="actions">
+<button id="saveGlb">导出暖黄模型　GLB ↓</button>
+<button id="savePack">导出游戏动作　WebP ↓</button>
+</div><p id="message" role="status">请选择本地模型。</p>
+</aside>
+</main>
+<footer><span>文件只在本机处理。分享模型或动作图集前，请核对<a href="https://naiwahub.com/zh/terms" target="_blank" rel="noreferrer">素材许可</a>。</span><button id="change" hidden>重新选择原模</button></footer>
+<input type="file" accept=".glb" hidden id="file">
+<script>
+/*@MODEL@*/
+</script>
+<script>
+'use strict';
+const base=/*@SOURCE@*/null;
+const el=s=>document.getElementById(s);
+const cv=el('viewport'),msg=el('message'),inputs=[...document.querySelectorAll('aside button')];
+let model=null,rig=null,pose=4,pink=false,yaw=0,pitch=0,grab=null,frame=0,locked=false;
+function note(text,error=false){msg.dataset.error=error?'1':'0';msg.textContent=text}
+function busy(on){
+  locked=on;el('pick').disabled=el('change').disabled=on;
+  for(const button of inputs)button.disabled=on||!model;
+}
+function update(){
+  if(!rig||frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;
+    const r=el('live').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+    const w=Math.round(r.width*d),h=Math.round(r.height*d);
+    if(w<1||h<1)return;
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    const p=goldModel.poses[pose];
+    const z=Math.min(.734,.92*w/h);
+    el('shadow').style.top=(47+z*50)+'%';
+    rig.render({...p,pink,yaw:yaw*Math.PI/180+(p.yaw||0),pitch:pitch*Math.PI/180,zoom:z});
+  });
+}
+function setAngle(v,a=0){
+  yaw=v;pitch=Math.max(-36,Math.min(36,a));
+  for(const button of el('angles').children)button.setAttribute('aria-pressed',String((yaw-Number(button.dataset.turn))%360===0&&pitch===0));
+  update();
+}
+for(const button of el('angles').children)button.onclick=()=>setAngle(Number(button.dataset.turn));
+for(const button of el('moves').children)button.onclick=()=>{
+  pose=Number(button.dataset.pose);
+  for(const x of el('moves').children)x.setAttribute('aria-pressed',String(x===button));
+  update();
+};
+function color(rose){
+  pink=rose;
+  for(const x of el('palette').children)x.setAttribute('aria-pressed',String((x.dataset.tint==='pink')===rose));
+  el('toneHex').textContent=rose?'#E997A6':'#FFD553';
+  el('tone').style.background=el('toneHex').textContent;
+  el('viewlabel').textContent=rose?'原粉':'暖黄';
+  update();
+}
+for(const b of el('palette').children)b.onclick=()=>color(b.dataset.tint==='pink');
+cv.onpointerdown=e=>{if(!e.isPrimary)return;grab=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(grab&&e.isPrimary)setAngle(grab[2]+(e.clientX-grab[0])*.53,grab[3]+(e.clientY-grab[1])*.25)};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{grab=null};
+cv.onkeydown=e=>{
+  const key=e.key;
+  if(!['Home','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key))return;
+  e.preventDefault();
+  if(key==='Home')setAngle(0);
+  else setAngle(yaw+(key==='ArrowRight'?10:key==='ArrowLeft'?-10:0),pitch+(key==='ArrowDown'?6:key==='ArrowUp'?-6:0));
+};
+new ResizeObserver(update).observe(el('live'));
+async function load(raw){
+  busy(true);note('正在校验基模与材质…');
+  try{
+    const next=await goldModel.read(raw);
+    const v=goldModel.display(cv,next);
+    if(rig)rig.close();
+    model=next;rig=v;el('entry').hidden=true;el('live').hidden=false;el('change').hidden=false;
+    color(false);setAngle(0);note('粉色原模校验通过，已换成暖黄。');
+  }catch(e){note(e.message,true)}
+  finally{busy(false)}
+}
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+el('saveGlb').onclick=async()=>{
+  if(!model||locked)return;
+  busy(true);
+  try{download(new Blob([await model.save()],{type:'model/gltf-binary'}),'奶蛙·手调黄.glb');note('暖黄 GLB 已生成。')}
+  catch(e){note(e.message,true)}finally{busy(false)}
+};
+el('savePack').onclick=async()=>{
+  if(!model||locked)return;
+  busy(true);
+  try{
+    const blob=await goldModel.sheet(model,(i,n)=>note('正在渲染　'+i+' / '+n));
+    download(blob,'奶蛙·动作图集.webp');note('48 帧暖黄动作图集已生成。');
+  }catch(e){note(e.message,true)}finally{busy(false)}
+};
+el('pick').onclick=el('change').onclick=()=>{el('file').value='';el('file').click()};
+el('file').onchange=async()=>{const f=el('file').files[0];if(!f)return;
+  if(f.size!==5717996){note('请选择未经改动的粉色 pink.glb。',true);return}
+  try{await load(await f.arrayBuffer())}catch(e){note('读取失败，请重新选文件。',true)}
+};
+busy(false);
+if(base){const data=atob(base);const bytes=new Uint8Array(data.length);for(let i=0;i<bytes.length;i++)bytes[i]=data.charCodeAt(i);load(bytes.buffer)}
+</script>
+</body></html>

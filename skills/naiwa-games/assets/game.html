@@ -48,9 +48,11 @@ button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outli
 <button id="music" class="sound">音乐</button><button id="fx" class="sound">音效</button>
 <button id="pause" hidden aria-label="暂停">Ⅱ</button>
 <button id="go">开始</button><div id="tip" aria-live="polite"></div><div id="err" role="alert"></div>
-<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button></div>
+<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button><button id="bgmOpen">换配乐</button><button id="poseOpen" hidden>模型</button></div>
 </main>
 <!--@VOICE@-->
+<!--@MUSIC@-->
+<!--@POSES@-->
 <script>/*@AUDIO@*/</script>
 <script>
 'use strict';
@@ -75,6 +77,16 @@ const openVoice=voicePanel(audio, label=>{
   audio.bank.voice=label;refresh();
   if(audio.status().fx)testVoice();
 });
+const openMusic=musicPanel(audio, refresh);
+const openPoses=posePanel(sprites, refresh);
+$('poseOpen').onclick=()=>{
+  if(!['ready','end'].includes(state))return;
+  recordCue=0;reaction='';reactionSpan=0;audio.stop();refresh();openPoses();
+};
+$('bgmOpen').onclick=()=>{
+  if(!['ready','end'].includes(state))return;
+  recordCue=0;reaction='';reactionSpan=0;audio.stop();refresh();openMusic();
+};
 function playReaction(id, preview=false){
   recordCue=0;
   const started=!!audio.bank.effects[id]&&(preview?audio.preview(id):audio.sfx(id));
@@ -135,7 +147,11 @@ function refresh(){
   $('roleActions').hidden=running||state==='pause';
   $('voiceTry').hidden=!bound||!audio.status().fx;
   $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止爆笑':'▶ 听爆笑';
-  $('voiceOpen').textContent=bound?'换音源':'＋ 载入爆笑原声';
+  $('voiceOpen').textContent=bound?'换笑声':'＋ 载入爆笑原声';
+  $('bgmOpen').textContent=audio.status().track==='localMusic'?'配乐 ✓':'换配乐';
+  $('bgmOpen').title=audio.bank.tracks[audio.status().track].name;
+  $('poseOpen').hidden=!!cfg.poses||!!cfg.frog;
+  $('poseOpen').textContent=sprites.poses?'模型 ✓':'模型';
   $('voiceOpen').title=bound?audio.bank.voice||'本地笑声':'从片单或本地读取';
 
   $('pause').hidden=!running;
@@ -154,7 +170,7 @@ function refresh(){
   }
 }
 function start(){
-  if(control>0||document.hidden||$('voiceDialog').open)return;
+  if(control>0||document.hidden||document.querySelector('dialog[open]'))return;
   if(state==='pause'){state='play';audio.resume();refresh();return}
   if(state==='play')return;
   audio.reset();audio.play();state='play';score=chain=shield=effect=shake=recordCue=time=0;
@@ -187,7 +203,7 @@ cvs.addEventListener('pointerdown',e=>{
   act((e.clientX-r.left)*400/r.width,(e.clientY-r.top)*680/r.height,'pointer');
 });
 document.addEventListener('keydown',e=>{
-  if($('voiceDialog').open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(document.querySelector('dialog[open]')||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(state==='pause')start();else pause();return}
   if((e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON'&&!e.target.hidden)return;
   if(e.code.startsWith('Arrow')&&state==='play')cvs.focus({preventScroll:true});
@@ -269,12 +285,20 @@ function loadRole(k){
   if(!cfg[k])return Promise.resolve();
   return new Promise(resolve=>{
     const img=new Image();
-    img.onload=()=>{sprites[k]=img;resolve()};
+    img.onload=()=>{
+      if(k==='poses'&&(img.naturalWidth!==2304||img.naturalHeight!==3072)){
+        imageIssue='角色动作图集尺寸不符，已切换到内置造型。';message();
+      }else sprites[k]=img;
+      resolve();
+    };
     img.onerror=()=>{imageIssue='角色图片未能载入，已切换到内置造型。';message();resolve()};
     img.src=cfg[k];
   });
 }
-scaleCanvas();refresh();draw();
-Promise.all(['egg','frog'].map(loadRole)).then(()=>{last=performance.now();requestAnimationFrame(frame)});
+scaleCanvas();refresh();
+if(!cfg.poses&&!cfg.frog)draw();
+Promise.all(['egg','frog','poses'].map(loadRole)).then(()=>{
+  refresh();draw();last=performance.now();requestAnimationFrame(frame);
+});
 </script>
 </body></html>

@@ -1,0 +1,70 @@
+<style>
+#poseDialog{color:#143b4b;background:#fffdf2;border:2px solid;border-radius:24px;padding:0;width:min(390px,92vw);max-height:90svh;overflow:auto;box-shadow:0 14px 55px #143b4b42;line-height:1.55}
+#poseDialog::backdrop{background:#102d40a3;backdrop-filter:blur(3px)}
+#poseDialog section{display:grid;padding:20px;gap:11px;min-width:0}
+#poseDialog h2,#poseDialog p{margin:0}
+#poseDialog h2{font-size:21px}
+#poseDialog p{font-size:14px}
+#poseDialog a{color:#216850;font-weight:bold}
+#poseDialog button{position:static;display:block;min-height:44px;font-size:15px;border-width:1.5px;border-radius:22px;padding:6px 11px;box-shadow:0 2px 0 #143b4b}
+#poseDialog #poseChoose{background:#ffdd68}
+#poseDialog button[hidden],#poseMsg:empty{display:none}
+#poseDialog button:disabled{opacity:.56;cursor:progress}
+#poseDialog #poseExit{background:#163e4d;color:#fffdf2;box-shadow:none}
+#poseDialog #poseMsg{font-size:13px;color:#91421b}
+</style>
+<dialog id="poseDialog" aria-labelledby="poseHeading">
+<section>
+<h2 id="poseHeading">奶蛙动作模型</h2>
+<p>选择 <a href="https://naiwahub.com/zh/assets?character=pink&amp;view=model" target="_blank" rel="noreferrer">普通奶粉的粉色 GLB</a>。检测到正确模型后，身体会换成暖黄色，保留奶油色肚皮、绿眼和深色手脚。</p>
+<p>也可选择模型工坊导出的 WebP 动作图集。请使用有权使用的文件。处理在本机完成，刷新页面后恢复内置造型。</p>
+<button id="poseChoose" type="button">选择 GLB 或动作图集</button>
+<input id="poseFile" type="file" accept=".glb,.webp" hidden>
+<p id="poseMsg" role="status"></p>
+<button id="poseReset" type="button" hidden>恢复内置造型</button>
+<button id="poseExit" type="button">返回游戏</button>
+</section>
+</dialog>
+<script>
+/*@MODEL@*/
+function posePanel(images,changed){
+  const el=k=>document.getElementById(k),dialog=el('poseDialog'),input=el('poseFile');
+  const choose=el('poseChoose'),msg=el('poseMsg'),reset=el('poseReset');
+  let current=0;
+  const stop=()=>{current++;choose.disabled=false;reset.disabled=false;input.value=''};
+  choose.onclick=()=>{input.value='';input.click()};
+  el('poseExit').onclick=()=>dialog.close();
+  dialog.addEventListener('close',stop);
+  reset.onclick=()=>{delete images.poses;changed();dialog.close()};
+  input.onchange=async()=>{
+    const f=input.files[0];if(!dialog.open||!f||choose.disabled)return;
+    const turn=++current;
+    choose.disabled=reset.disabled=true;
+    try{
+      if(!f.size||f.size>8*1024*1024)throw Error('请选择 8 MB 以内的 GLB 或 WebP 动作图集。');
+      msg.textContent='正在核对文件…';
+      let blob=f;
+      if(/\.glb$/i.test(f.name)){
+        const model=await goldModel.read(await f.arrayBuffer());
+        if(turn!==current)return;
+        blob=await goldModel.sheet(model,(i,n)=>{
+          if(turn!==current)throw Error('操作已取消。');
+          msg.textContent='正在渲染奶蛙动作　'+i+' / '+n;
+        });
+      }else{
+        const head=new Uint8Array(await f.slice(0,16).arrayBuffer());
+        if(String.fromCharCode(...head.slice(8))!=='WEBPVP8X')throw Error('请使用模型工坊导出的 WebP 动作图集。');
+      }
+      if(turn!==current)return;
+      const sprite=new Image(),url=URL.createObjectURL(blob);
+      try{sprite.src=url;await sprite.decode()}finally{URL.revokeObjectURL(url)}
+      if(sprite.naturalWidth!==2304||sprite.naturalHeight!==3072)throw Error('动作图集应为 2304 × 3072。');
+      if(turn!==current)return;
+      images.poses=sprite;changed();dialog.close();
+    }catch(e){
+      if(turn===current)msg.textContent=e.name==='EncodingError'?'无法读取这份动作图集。':e.message;
+    }finally{if(turn===current)stop()}
+  };
+  return ()=>{if(!dialog.open){reset.hidden=!images.poses;msg.textContent='';dialog.showModal()}};
+}
+</script>
