@@ -148,7 +148,7 @@ const voiceKeys=['full','laugh'];
 function roleStatus(origin){
   const live=!!effects.full;
   for(const k of voiceKeys)$('pad-'+k).hidden=!live;
-  $('roleName').textContent=live?(origin==='片单原声'?'奶龙爆笑 · 片单原声':'爆笑 · '+origin):'爆笑原声';
+  $('roleName').textContent=live?(origin==='片单原声'?'奶蛙爆笑 · 片单原声':'爆笑 · '+origin):'爆笑原声';
   $('change').textContent=live?'换音源':'载入原声';
   $('change').classList.toggle('primary',!live);
   roleText=live?'同一条爆笑录音　·　完整 '+(effects.full.ms/1000).toFixed(2)+' 秒　·　结算 '+(effects.laugh.ms/1000).toFixed(2)+' 秒':'可载入片单原声，也能使用本地文件。';

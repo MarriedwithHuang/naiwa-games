@@ -1,4 +1,4 @@
 interface:
   display_name: "奶蛙奶蛋小游戏工坊"
-  short_description: "核对奶龙、奶蛋和奶蛙原型，制作有爆笑原声、配乐和操作音效的原创小游戏"
+  short_description: "核对 Naiwa Hub 奶蛙与奶蛋原型，制作有爆笑原声、配乐和操作音效的原创小游戏"
   default_prompt: "用 $naiwa-games 做一款奶蛙和奶蛋主题的原创小游戏，先对照角色图册，角色笑声只用片单里的爆笑，再交付带配乐、操作音和原声入口的可玩版本。"

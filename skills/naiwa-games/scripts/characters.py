@@ -6,7 +6,7 @@ from pathlib import Path
 import os
 import re
 import sys
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 SKILL = Path(__file__).resolve().parents[1]
 REF = SKILL/"references"
@@ -15,32 +15,33 @@ BOOK = REF/"characters.html"
 
 def catalog(local=None):
     model = json.loads((REF/"characters.json").read_text(encoding="utf-8"))
-    if model.get("schema") != 1 or [v["id"] for v in model["characters"]] != ["nailoong","egg","frog"]:
-        raise ValueError("角色列表不一致")
-    names = set()
+    expected = [("frog", "奶蛙"), ("egg", "奶蛋")]
+    if model.get("schema") != 1 or [(c["id"], c["name"]) for c in model["characters"]] != expected:
+        raise ValueError("请核对奶蛙与奶蛋的角色清单")
     for c in model["characters"]:
-        if not c["images"]:
-            raise ValueError("角色没有参考图")
-        for r in c["images"]:
+        role = c["id"]
+        source = "https://naiwahub.com/zh/assets?character=" + role
+        views = ("front.png", "side.png", "back.png", "sheet.png", "identity.webp")
+        if [r["file"] for r in c["images"]] != [role + "-" + v for v in views]:
+            raise ValueError("请核对原图文件及顺序 " + role)
+        for r, view in zip(c["images"], views):
             name = r["file"]
-            if not re.fullmatch(r"[a-z0-9-]+\.(png|webp)",name) or name in names:
-                raise ValueError("原图文件名无效或重复")
-            names.add(name)
-            if not re.fullmatch(r"[a-f0-9]{64}",r["sha256"]) or min(r["width"],r["height"],r["bytes"]) < 1:
+            digest = r["sha256"]
+            if not re.fullmatch(r"[a-f0-9]{64}", digest) or min(r["width"], r["height"], r["bytes"]) < 1:
                 raise ValueError("原图记录异常 " + name)
-            for field in ("url","source"):
-                u = urlparse(r[field])
-                if u.scheme!="https" or u.netloc not in {"www.nailoong.com","naiwahub.com","milkyfrog.com","static.milkyfrog.com"}:
-                    raise ValueError("请检查来源 " + name)
+            prefix = "https://naiwahub.com/brand/character-asset-files/"
+            if r["source"] != source or r["url"] != prefix + digest + "/" + view:
+                raise ValueError("原图与指定资产页或文件指纹不符 " + name)
             if "preview" in r:
-                preview = urlparse(r["preview"])
-                if (preview.scheme != "https" or preview.netloc != "naiwahub.com" or
-                        not re.fullmatch(r"/brand/character-asset-files/[a-f0-9]{64}/(front|side|back)-preview\.webp",preview.path)):
+                suffix = view.split(".")[0] + "-preview.webp"
+                pattern = re.escape(prefix) + r"[a-f0-9]{64}/" + re.escape(suffix)
+                if not re.fullmatch(pattern, r["preview"]):
                     raise ValueError("预览来源异常 " + name)
             if local is not None:
                 p = local/name
-                if not p.is_file() or p.is_symlink() or p.stat().st_size != r["bytes"] or hashlib.sha256(p.read_bytes()).hexdigest() != r["sha256"]:
+                if not p.is_file() or p.is_symlink() or p.stat().st_size != r["bytes"] or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
                     raise ValueError("缺失或文件与原图不符 " + name)
+
     return model
 
 
@@ -75,7 +76,7 @@ def check():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="查看奶龙、奶蛋和奶蛙的参考索引，生成对照图册。不联网。")
+    parser = argparse.ArgumentParser(description="查看 Naiwa Hub 奶蛙和奶蛋的参考索引，生成对照图册。不联网。")
     parser.add_argument("--out",type=Path,help="新图册 HTML 的保存位置")
     parser.add_argument("--local",type=Path,help="存有完整参考图的目录，校验后写入相对路径")
     parser.add_argument("--check",action="store_true",help="校验技能里的参考图册和已有原图")

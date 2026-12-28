@@ -9,7 +9,7 @@
 | [从安静站立到仰头爆笑](https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57) | 所列源文件开头约 2.7 秒安静，接着突然笑出声，连续几声后有明显换气。这个片段的主角是人声。 | 保留原来的起音、反复和换气。结算先收掉配乐，停一下再触发笑声。不能靠变调的提示音或新录的人声替代。 |
 | [破壳后全场笑倒](https://naiwahub.com/zh/memes/dot-naiwa-2225) | 先有稀疏的鸟声和壳响，再听见突出的笑声。 | 鸟鸣和碰壳只在各自动作处出现。音量收小，留出笑声的空间。这里仅借用节奏关系。 |
 
-本工坊用「奶龙爆笑」指代第一条。来源记录保留 [NaiWa-Universe 的《奶蛙爆笑.mp4》](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4) 的原文件名，配音归属未核实。原文件约 14.2 秒，SHA-256 为 `16da121cfe57edd040cb55931d76bf670caa95f25ab3414995d0d4b091e47135`。此值用于核对文件身份。片单将素材权利标为尚未核实，[收录站的使用条款](https://naiwahub.com/zh/terms)也说明了收录与许可的区别。未确认许可的原声不放进公开仓库、公共安装包和发布用游戏。不要把作者不详的录音列为工坊原创内容。
+第一条的源文件是 [NaiWa-Universe 的《奶蛙爆笑.mp4》](https://github.com/WencueCryforme/NaiWa-Universe/blob/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4)，配音归属未核实。原文件约 14.2 秒，SHA-256 为 `16da121cfe57edd040cb55931d76bf670caa95f25ab3414995d0d4b091e47135`。此值用于核对文件身份。片单将素材权利标为尚未核实，[收录站的使用条款](https://naiwahub.com/zh/terms)也说明了收录与许可的区别。未确认许可的原声不放进公开仓库、公共安装包和发布用游戏。不要把作者不详的录音列为工坊原创内容。
 
 ## 只保留爆笑
 

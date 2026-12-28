@@ -10,21 +10,22 @@
 | 准备好后轻点跳到下一片荷叶 | 点一下换道，也可用左右键 | 翻两张牌，用记忆找到六对 |
 | [relay.html](examples/relay.html) | [dash.html](examples/dash.html) | [sort.html](examples/sort.html) |
 
-## 奶龙、奶蛋与奶蛙的原型图
+## 奶蛙和奶蛋的原型图
 
-**[浏览 18 张原图的索引](skills/naiwa-games/references/characters.md)**，也可以下载工坊 ZIP，解压后双击 `skills/naiwa-games/references/characters.html`。点击「从来源载入图片」，即可并排对照角色、切换角度、放大和检查透明边缘。大图先显示小幅预览，点图后载入原尺寸。点击「选择本地原图」可离线核对已有文件，图片不会上传。
+**[浏览 10 张原图](skills/naiwa-games/references/characters.md)**。图册只收录下列两个 Naiwa Hub 角色，打开后先看到奶蛙正面全身。每个角色都有正面、侧面、背面、三视图和原型取景。
 
-| 角色 | 参考图 | 原始尺寸 |
-| --- | --- | --- |
-| [奶龙](https://www.nailoong.com/ipStar/Nailong/) | 第七印象的站姿、趴姿、表情与合照，共 7 张 | 正面单体 500 × 500，笑脸合照 1824 × 1026 |
-| [奶蛋](https://naiwahub.com/zh/assets?character=egg) | 原型取景、正、侧、背面和三视图，共 5 张 | 透明 PNG 各 1024 × 1024，三视图 2640 × 1042 |
-| [奶蛙](https://naiwahub.com/zh/assets?character=frog) | [双手抱肚](https://milkyfrog.com/)、原型取景、正、侧、背面和三视图，共 6 张 | 抱肚 512 × 512，三张全身图各 1024 × 1024 |
+| 角色 | 辨认要点 | 透明 PNG | 三视图 |
+| --- | --- | --- | --- |
+| [奶蛙](https://naiwahub.com/zh/assets?character=frog) | 小头、浅肚皮、深色指尖，长腿向外分开 | 1024 × 1024 | 1884 × 1042 |
+| [奶蛋](https://naiwahub.com/zh/assets?character=egg) | 金黄色蛋形，绿眼和小嘴，没有外露手脚 | 1024 × 1024 | 2640 × 1042 |
+
+下载工坊 ZIP，解压后双击 `skills/naiwa-games/references/characters.html`。点击「从来源载入图片」后可并排对照两个角色，点图片放大。点击「选择本地原图」可离线核对已有图片，文件不会上传。
 
 公开版保存图源、原始尺寸和 SHA-256。外部角色图仅供对照，未打包进仓库或游戏。
 
 ## 听到那条爆笑
 
-工坊里的「奶龙爆笑」对应片单源文件《奶蛙爆笑.mp4》。打开 `examples/listen.html`，点「载入原声」。在游戏开始或结算时，也能点「载入爆笑原声」。
+奶蛙的爆笑来自片单源文件《奶蛙爆笑.mp4》。打开 `examples/listen.html`，点「载入原声」。在游戏开始或结算时，也能点「载入爆笑原声」。
 
 - **载入片单原声** 会在你点击后从 GitHub 读取[有声片单这条短片的源文件](https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57)，核对文件指纹，在当前页面解码。试听台可以听完整爆笑（约 11.49 秒）和同一条录音的结算片段（4.06 秒）。连击和配对只响操作音。
 - **选择本地文件** 可以在断网时导入你有权使用的笑声。录音留在当前页面，刷新后清除。遇到网络或解码问题，优先试试本地 MP3、WAV。
@@ -40,7 +41,7 @@
 
 > 用 $naiwa-games 做一款奶蛋传递小游戏。点一下把蛋抛给移动的奶蛙，三连击给出连击提示，失手时先停下音乐，再触发奶蛙爆笑。先给我一个手机和电脑都能玩的版本。
 
-> 用 $naiwa-games 对照奶龙和奶蛋的原型图，给我单体、合照和三视图的原始尺寸与来源。
+> 用 $naiwa-games 对照奶蛙和奶蛋的原型图，给我正面、侧面、背面和三视图的原始尺寸与来源。
 
 ## 构建自己的版本
 
