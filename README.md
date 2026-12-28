@@ -10,13 +10,25 @@
 | 准备好后轻点跳到下一片荷叶 | 点一下换道，也可用左右键 | 翻两张牌，用记忆找到六对 |
 | [relay.html](examples/relay.html) | [dash.html](examples/dash.html) | [sort.html](examples/sort.html) |
 
-## 听到那条笑声
+## 奶龙、奶蛋与奶蛙的原型图
 
-打开 `examples/listen.html`，点最上面的「载入原声」。在游戏开始或结算时，也能点「载入奶蛙原声」。
+**[浏览 18 张原图的索引](skills/naiwa-games/references/characters.md)**，也可以下载工坊 ZIP，解压后双击 `skills/naiwa-games/references/characters.html`。点击「从来源载入图片」，即可并排对照角色、切换角度、放大和检查透明边缘。大图先显示小幅预览，点图后载入原尺寸。点击「选择本地原图」可离线核对已有文件，图片不会上传。
 
-- **载入片单原声** 会在你点击后从 GitHub 读取[有声片单这条短片的源文件](https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57)，核对文件指纹，在当前页面解码。可在试听台听长版、结算和短笑，三个按钮用的是同一条录音。
+| 角色 | 参考图 | 原始尺寸 |
+| --- | --- | --- |
+| [奶龙](https://www.nailoong.com/ipStar/Nailong/) | 第七印象的站姿、趴姿、表情与合照，共 7 张 | 正面单体 500 × 500，笑脸合照 1824 × 1026 |
+| [奶蛋](https://naiwahub.com/zh/assets?character=egg) | 原型取景、正、侧、背面和三视图，共 5 张 | 透明 PNG 各 1024 × 1024，三视图 2640 × 1042 |
+| [奶蛙](https://naiwahub.com/zh/assets?character=frog) | [双手抱肚](https://milkyfrog.com/)、原型取景、正、侧、背面和三视图，共 6 张 | 抱肚 512 × 512，三张全身图各 1024 × 1024 |
+
+公开版保存图源、原始尺寸和 SHA-256。外部角色图仅供对照，未打包进仓库或游戏。
+
+## 听到那条爆笑
+
+工坊里的「奶龙爆笑」对应片单源文件《奶蛙爆笑.mp4》。打开 `examples/listen.html`，点「载入原声」。在游戏开始或结算时，也能点「载入爆笑原声」。
+
+- **载入片单原声** 会在你点击后从 GitHub 读取[有声片单这条短片的源文件](https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57)，核对文件指纹，在当前页面解码。试听台可以听完整爆笑（约 11.49 秒）和同一条录音的结算片段（4.06 秒）。连击和配对只响操作音。
 - **选择本地文件** 可以在断网时导入你有权使用的笑声。录音留在当前页面，刷新后清除。遇到网络或解码问题，优先试试本地 MP3、WAV。
-- **一局连听** 从鸟鸣、敲壳开始，经过起跳、连击和落空，最后轮到奶蛙笑。音乐和音效可以分别开关。
+- **一局连听** 从鸟鸣、敲壳开始，经过起跳、连击和落空，最后响起爆笑。音乐和音效可以分别开关。
 
 公开包内置 **3 首原创循环配乐、19 个动作与环境音效**。它们可以离线播放。未载入角色录音时不会出现替配的笑声。原声来自外部社区素材，未随仓库分发。
 
@@ -26,7 +38,9 @@
 
 把 [skills/naiwa-games](skills/naiwa-games) 整个目录复制到 `~/.codex/skills/naiwa-games`。Windows 对应 `%USERPROFILE%\.codex\skills\naiwa-games`。已有同名技能时先备份，保留自己的录音与改动。新开会话后可以这样使用。
 
-> 用 $naiwa-games 做一款奶蛋传递小游戏。点一下把蛋抛给移动的奶蛙，三连击触发短笑，失手让音乐停下来，再让奶蛙笑。先给我一个手机和电脑都能玩的版本。
+> 用 $naiwa-games 做一款奶蛋传递小游戏。点一下把蛋抛给移动的奶蛙，三连击给出连击提示，失手时先停下音乐，再触发奶蛙爆笑。先给我一个手机和电脑都能玩的版本。
+
+> 用 $naiwa-games 对照奶龙和奶蛋的原型图，给我单体、合照和三视图的原始尺寸与来源。
 
 ## 构建自己的版本
 
@@ -44,7 +58,7 @@ python skills/naiwa-games/scripts/check.py
 
 ### 把本地笑声放进离线试玩版
 
-以下示例假设你有一段可用于项目的 `laugh.wav`。处理单个录音需安装 FFmpeg。由同一音源生成三种时长，保留音高和速度。
+以下示例假设你有一段可用于项目的 `laugh.wav`。处理单个录音需安装 FFmpeg。同一段爆笑录音用于完整试听和结算，保留音高和速度。
 
 ```sh
 python skills/naiwa-games/scripts/build.py game --mode dash --voice laugh.wav --out build/local.html

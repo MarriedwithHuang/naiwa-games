@@ -59,9 +59,10 @@ def verify_scripts(page):
 
 
 def verify():
+    subprocess.run([sys.executable, "-B", "-X", "utf8", str(ROOT / "scripts" / "characters.py"), "--check"], check=True)
     tags = set(BANK["tracks"]) | set(BANK["effects"])
     require(len(BANK["tracks"]) == 3 and len(BANK["effects"]) == 19, "Missing sounds")
-    roles = {"chuckle", "laugh", "full"}
+    roles = {"laugh", "full"}
     require(not (tags & roles), "Keep imported voices separate")
     require(tags == {f.stem for f in (ASSETS / "audio").glob("*.mp3")}, "Bank/file mismatch")
     for doc in [ROOT/"SKILL.md", *sorted((ROOT/"references").glob("*.md"))]:
@@ -93,7 +94,7 @@ def verify():
         generate("listen","--out",tmp/"listen.html","--no-voice")
         listen = (tmp/"listen.html").read_text(encoding="utf8")
         verify_scripts(listen)
-        require("pad-duet" not in listen and "pad-full" in listen, "Old reaction panel")
+        require(set(re.findall(r'id="pad-(\w+)"', listen)) == roles, "Unexpected voice controls")
         require(set(json.loads(re.search(r"^const files=(.+);$",listen,re.M)[1])) == tags, "Unexpected payload")
         generate("web","--out",tmp/"web.js","--effects","tap,fail")
         generate("web","--out",tmp/"web.js",ok=False)
@@ -112,7 +113,7 @@ def verify():
             page = (tmp/"bound.html").read_text(encoding="utf8")
             verify_scripts(page)
             voice = json.loads(re.search(r"^const bank=(.+);$",page,re.M)[1])
-            require(roles.issubset(voice["effects"]), "Local clip not bound")
+            require({k for k, v in voice["effects"].items() if v.get("group") == "角色"} == roles, "Unexpected voice set")
             generate("dy","--out",tmp/"bound",*arg)
             for k in roles:
                 clip = (tmp/"bound"/"sound"/"naiwa"/(k+".mp3")).read_bytes()

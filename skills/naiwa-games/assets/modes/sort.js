@@ -32,7 +32,7 @@ const mode=(()=>{
         done.add(a);done.add(b);chain++;const add=Math.min(4,chain);score+=add;
         sparkle(X(a),Y(a));sparkle(X(b),Y(b));
         if(done.size===12){score+=Math.floor(left);finish(true,'用时 '+(55-left).toFixed(1)+' 秒，剩余时间加分');return}
-        if(cards[a]!==1||!shortLaugh())audio.combo(chain);
+        audio.combo(chain);
         tell('配对成功 +'+add,.44);
       }else{chain=0;audio.sfx('hurt');tell('再看看',.48)}
       open=[];delay=0;

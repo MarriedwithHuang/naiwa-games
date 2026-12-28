@@ -30,7 +30,7 @@ const mode=(()=>{
         shake=.14;
       }else if(nearGood){
         row.taken=true;count++;score++;chain++;
-        sparkle(x,450);if(chain%5!==3||!shortLaugh())audio.combo(chain);tell(chain>1?'连过 × '+chain:'接到了！',.48);
+        sparkle(x,450);audio.combo(chain);tell(chain>1?'连过 × '+chain:'接到了！',.48);
         if(count%5===0)protect()
       }else if(row.y>520){
         row.taken=true;chain=0;

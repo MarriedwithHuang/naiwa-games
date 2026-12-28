@@ -48,7 +48,7 @@ button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outli
 <button id="music" class="sound">音乐</button><button id="fx" class="sound">音效</button>
 <button id="pause" hidden aria-label="暂停">Ⅱ</button>
 <button id="go">开始</button><div id="tip" aria-live="polite"></div><div id="err" role="alert"></div>
-<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听笑声</button><button id="voiceOpen">载入奶蛙原声</button></div>
+<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button></div>
 </main>
 <!--@VOICE@-->
 <script>/*@AUDIO@*/</script>
@@ -75,9 +75,6 @@ const openVoice=voicePanel(audio, label=>{
   audio.bank.voice=label;refresh();
   if(audio.status().fx)testVoice();
 });
-function shortLaugh(){
-  return !!audio.bank.effects.chuckle&&audio.sfx('chuckle');
-}
 function playReaction(id, preview=false){
   recordCue=0;
   const started=!!audio.bank.effects[id]&&(preview?audio.preview(id):audio.sfx(id));
@@ -119,7 +116,7 @@ function award(x,y,perfect=true){
   score+=perfect?2:1;
   chain=perfect?chain+1:0;
   sparkle(x,y);
-  if(perfect){if(chain!==3||!shortLaugh())audio.combo(chain);tell(chain>1?'完美 × '+chain:'正中！ +2',.55)}
+  if(perfect){audio.combo(chain);tell(chain>1?'完美 × '+chain:'正中！ +2',.55)}
   else{audio.sfx('plop');tell('接住了 +1',.48)}
 }
 function finish(ok,why){
@@ -137,8 +134,8 @@ function refresh(){
   const bound=!!audio.bank.effects.laugh;
   $('roleActions').hidden=running||state==='pause';
   $('voiceTry').hidden=!bound||!audio.status().fx;
-  $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止笑声':'▶ 听笑声';
-  $('voiceOpen').textContent=bound?'换音源':'＋ 载入奶蛙原声';
+  $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止爆笑':'▶ 听爆笑';
+  $('voiceOpen').textContent=bound?'换音源':'＋ 载入爆笑原声';
   $('voiceOpen').title=bound?audio.bank.voice||'本地笑声':'从片单或本地读取';
 
   $('pause').hidden=!running;

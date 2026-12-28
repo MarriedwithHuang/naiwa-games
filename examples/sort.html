@@ -48,7 +48,7 @@ button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outli
 <button id="music" class="sound">音乐</button><button id="fx" class="sound">音效</button>
 <button id="pause" hidden aria-label="暂停">Ⅱ</button>
 <button id="go">开始</button><div id="tip" aria-live="polite"></div><div id="err" role="alert"></div>
-<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听笑声</button><button id="voiceOpen">载入奶蛙原声</button></div>
+<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听爆笑</button><button id="voiceOpen">载入爆笑原声</button></div>
 </main>
 <style>
 #voiceDialog{padding:0;color:#16394b;background:#fffdf2;border-radius:24px;box-shadow:0 12px 50px #05233050;border:2px solid #19394c;width:min(420px,92vw);max-height:90svh;overflow:auto;line-height:1.55}
@@ -67,8 +67,8 @@ button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outli
 </style>
 <dialog id="voiceDialog" aria-labelledby="voiceHeading">
 <section>
-<h2 id="voiceHeading">载入笑声</h2>
-<p><a href="https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57" rel="noreferrer" target="_blank">片单里的《奶蛙爆笑》</a> 来自 NaiWa-Universe。点击下方按钮才会从 GitHub 读取约 825 KB 的源文件。</p>
+<h2 id="voiceHeading">载入爆笑原声</h2>
+<p><a href="https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57" rel="noreferrer" target="_blank">片单源文件《奶蛙爆笑.mp4》</a> 来自 NaiWa-Universe。点击下方按钮才会从 GitHub 读取约 825 KB 的源文件。</p>
 <button id="remoteVoice" type="button">载入片单原声</button>
 <button id="localVoice" type="button">选择本地文件</button>
 <input id="voiceInput" type="file" accept="audio/*,video/mp4,.m4a,.mp4" hidden>
@@ -353,7 +353,7 @@ function makeMixer(bank, backend, options) {
     if (disposed || holds.size || !mix.fx || !own(bank.effects, id)) return false;
     const spec = bank.effects[id], now = clock();
     const isReaction = spec.group === '角色';
-    const group = isReaction && id !== 'chuckle' ? 'reaction' : id.startsWith('combo') ? 'combo' : id;
+    const group = isReaction ? 'reaction' : id.startsWith('combo') ? 'combo' : id;
     if (!preview && !options.audition && recent.has(group) && now - recent.get(group) < spec.gap) return false;
     if (spec.group === '角色') {
       for (const older of [...voices]) {
@@ -385,10 +385,8 @@ function makeMixer(bank, backend, options) {
   function reset() {
     silenceFX();
     const lastLaugh = recent.get('reaction');
-    const shortLaugh = recent.get('chuckle');
     recent.clear();
     if (lastLaugh != null) recent.set('reaction', lastLaugh);
-    if (shortLaugh != null) recent.set('chuckle', shortLaugh);
   }
   async function loadVoice(bytes, signal) {
     if (disposed || !backend.loadVoice) throw new Error('请在构建时传入本地音频。');
@@ -397,7 +395,6 @@ function makeMixer(bank, backend, options) {
     if (disposed) return;
     silenceFX();
     recent.delete('reaction');
-    recent.delete('chuckle');
     Object.assign(bank.effects, info);
   }
   function status() {
@@ -469,10 +466,10 @@ function browserBackend(files, options) {
     for (let i=from;i<to;i++) peak = Math.max(peak, Math.abs(mono[i]));
     const scale = Math.min(1, 11600/32768/peak);
     const spec = {}, clips = {};
-    for (const [id,name,secs,rank,gap] of [['chuckle','短笑',1.25,4,4200],['laugh','结算爆笑',4.06,5,3200],['full','从头听',15,5,3200]]) {
+    for (const [id,name,secs,rank,gap] of [['laugh','结算爆笑',4.06,5,3200],['full','完整爆笑',15,5,3200]]) {
       const size = Math.min(to - from, Math.round(secs*hz));
       const frag = ctx.createBuffer(1, size, hz), pcm = frag.getChannelData(0);
-      const fade = Math.min(Math.floor(size/3),Math.round((id==='chuckle'?.06:.08)*hz));
+      const fade = Math.min(Math.floor(size/3),Math.round(.08*hz));
       for (let i=0;i<size;i++) pcm[i] = mono[from+i]*scale*Math.min(1,(size-i-1)/fade);
       const ms = Math.round(size*1000/hz);
       clips[id] = frag;
@@ -592,9 +589,6 @@ const openVoice=voicePanel(audio, label=>{
   audio.bank.voice=label;refresh();
   if(audio.status().fx)testVoice();
 });
-function shortLaugh(){
-  return !!audio.bank.effects.chuckle&&audio.sfx('chuckle');
-}
 function playReaction(id, preview=false){
   recordCue=0;
   const started=!!audio.bank.effects[id]&&(preview?audio.preview(id):audio.sfx(id));
@@ -781,7 +775,7 @@ const mode=(()=>{
         done.add(a);done.add(b);chain++;const add=Math.min(4,chain);score+=add;
         sparkle(X(a),Y(a));sparkle(X(b),Y(b));
         if(done.size===12){score+=Math.floor(left);finish(true,'用时 '+(55-left).toFixed(1)+' 秒，剩余时间加分');return}
-        if(cards[a]!==1||!shortLaugh())audio.combo(chain);
+        audio.combo(chain);
         tell('配对成功 +'+add,.44);
       }else{chain=0;audio.sfx('hurt');tell('再看看',.48)}
       open=[];delay=0;
@@ -839,7 +833,7 @@ function award(x,y,perfect=true){
   score+=perfect?2:1;
   chain=perfect?chain+1:0;
   sparkle(x,y);
-  if(perfect){if(chain!==3||!shortLaugh())audio.combo(chain);tell(chain>1?'完美 × '+chain:'正中！ +2',.55)}
+  if(perfect){audio.combo(chain);tell(chain>1?'完美 × '+chain:'正中！ +2',.55)}
   else{audio.sfx('plop');tell('接住了 +1',.48)}
 }
 function finish(ok,why){
@@ -857,8 +851,8 @@ function refresh(){
   const bound=!!audio.bank.effects.laugh;
   $('roleActions').hidden=running||state==='pause';
   $('voiceTry').hidden=!bound||!audio.status().fx;
-  $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止笑声':'▶ 听笑声';
-  $('voiceOpen').textContent=bound?'换音源':'＋ 载入奶蛙原声';
+  $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止爆笑':'▶ 听爆笑';
+  $('voiceOpen').textContent=bound?'换音源':'＋ 载入爆笑原声';
   $('voiceOpen').title=bound?audio.bank.voice||'本地笑声':'从片单或本地读取';
 
   $('pause').hidden=!running;

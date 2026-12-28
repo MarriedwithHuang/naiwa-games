@@ -117,10 +117,10 @@ def main():
     out = opt.out.expanduser()
     if target == "dy":
         # A path omitted from a new build may still exist after a previous local preview.
-        stale = [tag for tag in PARTS if tag not in effects and
-                 (out/"sound"/"naiwa"/(tag+".mp3")).exists()]
+        stale = [p.stem for p in (out/"sound"/"naiwa").glob("*.mp3")
+                 if p.stem not in effects and p.stem not in BANK["tracks"]]
         if stale:
-            cli.error("输出含本次未选用的旧笑声。请指定干净的导出目录，避免误带旧文件。")
+            cli.error("输出含本次未选用的音效。请指定干净的导出目录，避免误带旧文件。")
         files = {out / k: data for k, data in copies.items()}
         files[out / "naiwa-audio.js"] = code.encode("utf-8")
     else:

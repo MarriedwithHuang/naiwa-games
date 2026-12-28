@@ -80,7 +80,7 @@ function makeMixer(bank, backend, options) {
     if (disposed || holds.size || !mix.fx || !own(bank.effects, id)) return false;
     const spec = bank.effects[id], now = clock();
     const isReaction = spec.group === '角色';
-    const group = isReaction && id !== 'chuckle' ? 'reaction' : id.startsWith('combo') ? 'combo' : id;
+    const group = isReaction ? 'reaction' : id.startsWith('combo') ? 'combo' : id;
     if (!preview && !options.audition && recent.has(group) && now - recent.get(group) < spec.gap) return false;
     if (spec.group === '角色') {
       for (const older of [...voices]) {
@@ -112,10 +112,8 @@ function makeMixer(bank, backend, options) {
   function reset() {
     silenceFX();
     const lastLaugh = recent.get('reaction');
-    const shortLaugh = recent.get('chuckle');
     recent.clear();
     if (lastLaugh != null) recent.set('reaction', lastLaugh);
-    if (shortLaugh != null) recent.set('chuckle', shortLaugh);
   }
   async function loadVoice(bytes, signal) {
     if (disposed || !backend.loadVoice) throw new Error('请在构建时传入本地音频。');
@@ -124,7 +122,6 @@ function makeMixer(bank, backend, options) {
     if (disposed) return;
     silenceFX();
     recent.delete('reaction');
-    recent.delete('chuckle');
     Object.assign(bank.effects, info);
   }
   function status() {

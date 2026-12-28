@@ -1,4 +1,4 @@
-"""Prepare short and long reactions from a single local, spoken/laughter recording."""
+"""Prepare the approved reaction for gameplay and uncut audition from a local recording."""
 import argparse
 from array import array
 import hashlib
@@ -10,9 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 RATE = 44100
-PARTS = {"chuckle": ("短笑", 1.25, 4, 4200),
-         "laugh": ("结算爆笑", 4.06, 5, 3200),
-         "full": ("从头听", 15, 5, 3200)}
+PARTS = {"laugh": ("结算爆笑", 4.06, 5, 3200),
+         "full": ("完整爆笑", 15, 5, 3200)}
 LIMIT = 16 * 1024 * 1024
 
 
@@ -61,7 +60,7 @@ def prepare(source):
     for tag, (name, duration, rank, gap) in PARTS.items():
         cut = audio[:round(duration*RATE)]
         n = len(cut)
-        fade = min(n//3, round((.08 if tag != "chuckle" else .060)*RATE))
+        fade = min(n//3, round(.08*RATE))
         for i in range(n):
             cut[i] = round(cut[i]*gain*min(1, (n-i-1)/fade))
         if sys.byteorder != 'little':

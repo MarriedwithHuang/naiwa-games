@@ -1,0 +1,281 @@
+<!doctype html>
+<!--@LICENSE@-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>角色原型图册 · 奶蛙奶蛋工坊</title>
+<style>
+*{box-sizing:border-box}html{color:#182e36;background:#f6f6ef;font-family:"Microsoft YaHei UI","PingFang SC",Arial,sans-serif}
+body,h1,h2,p{margin:0}
+main{max-width:1250px;padding:35px 32px 24px;margin:auto}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a{border-radius:12px;text-decoration:none}
+button{cursor:pointer;border:0;background:transparent;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #ff9842;outline-offset:2px}
+button:disabled{cursor:default}
+button:hover:not(:disabled),a:hover{filter:brightness(.92)}
+[hidden]{display:none!important}
+header,.brand,.row,.tools,.actions,.sources,.toolbar,.foot,.digits,.switch{display:flex;align-items:center}
+header,.row,.toolbar,.foot{justify-content:space-between;gap:14px}
+.brand{gap:14px}
+.mark{width:57px;flex:none}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}
+.subtitle{font-size:13px;color:#567065;margin-top:4px}
+.tools,.actions{gap:9px;flex-wrap:wrap}
+.primary,.outline,.switch button{font-size:14px;font-weight:750;min-height:40px;padding:10px 15px;white-space:nowrap}
+.primary{background:#1c4841;color:white;border:1px solid #143931;border-radius:40px}
+.outline{border:1px solid #bbcfc4;background:#fffef7;border-radius:40px}
+.actions .primary{flex:1}
+.switch{background:#e5ebe3;border-radius:24px;padding:4px;gap:2px}
+.switch button{border-radius:23px;color:#516460;font-size:13px;min-height:32px;padding:6px 14px}
+.switch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #19343920;color:#193136}
+.toolbar{margin:24px 0 15px;border-top:1px solid #d0dbd3;padding-top:18px;font-size:13px;color:#536763}
+#state{line-height:1.7;max-width:730px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{min-width:0;background:#fff;border:1px solid #d6dfd9;border-radius:24px;overflow:hidden;box-shadow:0 3px 0 #e3e9e0;display:flex;flex-direction:column}
+.cover{padding:18px 17px 14px;background:var(--color)}
+h2{font-size:24px;font-weight:900;line-height:1.2}
+h2 span{font-size:12px;font-weight:700;margin-left:9px;letter-spacing:.04em;color:#375145}
+.digits{font:600 12px Consolas,monospace;letter-spacing:.06em;background:#ffffff91;padding:6px 10px;border-radius:20px}
+.stage{display:grid;place-items:center;isolation:isolate;position:relative;margin:14px 0 12px;min-height:250px;height:clamp(258px,24.4vw,319px);width:100%;background:#fffef9c9;overflow:hidden;border-radius:16px;border:1px solid #2f544821;text-align:center}
+.stage img{display:block;position:absolute;width:100%;height:100%;padding:13px;object-fit:contain}
+.stage img[hidden]{display:none}
+.frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.frame img{position:static;min-width:0}
+.frame.triptych img{width:33.333%;padding:2px}
+.stamp{position:absolute;left:10px;bottom:10px;padding:4px 8px;background:#173e39cf;color:#fff;border-radius:7px;font-size:12px}
+#zoomStatus{font-size:13px;line-height:1.6;text-align:center;color:#35524c;padding:9px 14px}
+#viewer #zoomImg[hidden]{display:none}
+#viewer .stage{position:relative}
+#viewer .stage .frame{pointer-events:none}
+#viewer .stage .frame img{min-width:0;object-fit:contain}
+#viewer .stage .frame.triptych img{width:33.333%;padding:2px}
+#viewer .stage .frame[hidden]{display:none}
+.stage:enabled img{cursor:zoom-in}
+.stage .zoom{background:#fffef5d9;position:absolute;right:10px;bottom:10px;color:#193a35;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:19px;box-shadow:0 1px 4px #203d3620}
+.stage .info{max-width:84%;font-size:14px;line-height:1.8;color:#54645d}
+#viewer .stage{margin:0;border:0;border-radius:0;min-height:0}
+body[data-bg=dark] .stage{background:#20313b}body[data-bg=dark] .info{color:#dce7de}
+body[data-bg=grid] .stage{background-color:#fff;background-image:conic-gradient(#e8ecea 25%,#fff 0 50%,#e8ecea 0 75%,#fff 0);background-size:23px 23px}
+.caption{font-size:13px;color:#304239}
+.caption b{font-size:15px;min-width:max-content}
+.meta{font-family:Consolas,monospace;font-size:12px;line-height:1.4;text-align:right}
+.body{padding:16px 17px 17px;display:flex;flex-direction:column;flex:1}
+.variations{display:flex;gap:7px;flex-wrap:wrap;align-content:flex-start;min-height:77px}
+.variations button{font-size:13px;line-height:1.25;background:#f2f5f1;border:1px solid #dfebe4;border-radius:10px;padding:8px 10px;color:#465d54;font-weight:700;min-height:35px}
+.variations button[aria-pressed=true]{background:#193d37;color:white;border-color:#193d37}
+.hint{font-weight:600;font-size:14px;line-height:1.72;margin-top:13px}
+.note{line-height:1.7;font-size:13px;color:#607269;margin:7px 0 17px}
+.sources{border-top:1px dashed #cfdcd3;padding-top:13px;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:auto;color:#416056;font-size:13px}
+.sources a{padding:4px 0}
+.sources a:last-child{font-weight:bold;color:#156256}
+.foot{font-size:12px;line-height:1.8;margin-top:18px;color:#65756d;flex-wrap:wrap}
+.foot a{color:#226553;text-decoration:underline;text-underline-offset:3px}
+#viewer{border:1px solid #c9dbd2;border-radius:22px;background:#fffff8;color:inherit;width:min(1060px,96vw);max-width:96vw;padding:0;overflow:auto}
+#viewer::backdrop{background:#122d36b0;backdrop-filter:blur(5px)}
+#viewer .row{padding:11px 18px;flex-wrap:wrap}
+#viewer .stage{height:min(68vh,780px);display:block;overflow:auto}
+#viewer .stage img{position:static;display:block;padding:0;object-fit:contain}
+#viewer .stage.native #zoomImg{width:auto;height:auto;max-width:none;margin:auto}
+#viewer h2{font-size:18px}
+#viewer .actions{margin-left:auto}
+#zoomInfo{font:13px Consolas,monospace}
+@media(max-width:1050px){main{padding:25px 18px}.grid{gap:12px}.cover{padding:15px 12px 12px}.body{padding:12px}.meta{font-size:11px}.caption{gap:4px}.variations{gap:5px}.variations button{padding:7px 8px}.mark{width:48px}}
+@media(max-width:830px){header{align-items:flex-start;flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:flex-start;flex-direction:column;margin-top:16px;padding-top:12px}.stage{height:295px}.foot{gap:4px}}
+@media(max-width:600px){main{padding:19px 13px}.grid{grid-template-columns:1fr;gap:18px}.mark{width:43px}.stage{height:clamp(238px,70vw,315px);min-height:0}.variations{min-height:0}.cover{padding:17px 15px 12px}.body{padding:14px 15px 15px}.hint{margin-top:12px}.toolbar{gap:9px}.subtitle{font-size:12px}.brand{gap:10px}.primary,.outline{padding:8px 12px;font-size:13px;min-height:38px}.toolbar,.note{font-size:12px}#viewer .stage{height:60vh}#viewer .row{padding:11px;gap:8px}.switch button{padding:7px 13px}.tools{gap:6px}}
+</style>
+</head>
+<body data-bg="light">
+<main>
+<header>
+ <div class="brand">
+ <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="6" width="45" height="49" rx="10" transform="rotate(-10 30 31)" fill="#fed873" stroke="#173e39" stroke-width="3"/><rect x="14" y="10" width="45" height="49" rx="10" fill="#b8e8d1" stroke="#173e39" stroke-width="3"/><circle cx="44" cy="25" r="6" fill="#ffd451" stroke="#173e39" stroke-width="2.6"/><path d="M20 46L31 31 39 41 44 36 53 47Z" fill="#fffef5" stroke="#173e39" stroke-width="3" stroke-linejoin="round"/></svg>
+ <div><h1>角色原型图册</h1><p class="subtitle" id="sub"></p></div></div>
+ <div class="tools"><button id="web" class="primary">从来源载入图片</button><button id="pick" class="outline">选择本地原图</button>
+ <input id="input" type="file" accept="image/png,image/webp" hidden multiple></div>
+</header>
+<div class="toolbar"><p id="state" aria-live="polite"></p><div class="switch" aria-label="预览背景"><button data-bg="light" aria-pressed="true">浅色</button><button data-bg="dark" aria-pressed="false">深色</button><button data-bg="grid" aria-pressed="false">透明网格</button></div></div>
+<div class="grid" id="roles"></div>
+<noscript>请使用支持 JavaScript 的浏览器，或打开同一目录的 characters.md 查看原图链接。</noscript>
+<footer class="foot"><p>图像归各自权利人所有，仅供辨认与对照。游戏示例不会读取这些原图。</p><p><a href="https://www.nailoong.com/ipStar/Nailong/" target="_blank" rel="noreferrer">第七印象</a>　<a href="https://naiwahub.com/zh/terms" target="_blank" rel="noreferrer">图库使用说明</a></p></footer>
+</main>
+<dialog id="viewer" aria-labelledby="zoomName">
+ <div class="row"><h2 id="zoomName"></h2><button class="outline" id="close">关闭 ×</button></div>
+ <div class="stage" id="large"><span class="frame" id="zoomPreview" hidden></span><img id="zoomImg" alt="" hidden></div>
+ <p id="zoomStatus" role="status" hidden></p>
+ <div class="row"><span id="zoomInfo"></span><div class="actions"><button class="outline" id="back">上一张</button><button class="outline" id="scale">原始尺寸</button><button class="outline" id="next">下一张</button><a class="primary" target="_blank" rel="noreferrer" id="open">原图 ↗</a></div></div>
+</dialog>
+<template id="card">
+ <article class="card">
+ <div class="cover"><div class="row"><h2></h2><span class="digits"></span></div>
+ <button class="stage" disabled><span class="info"></span><span class="frame" hidden></span><span class="stamp" hidden>预览</span><span class="zoom" hidden>⤢</span></button>
+ <div class="row caption"><b></b><span class="meta"></span></div></div>
+ <div class="body"><div class="variations"></div><p class="hint"></p><p class="note"></p>
+ <div class="sources"><a class="page" target="_blank" rel="noreferrer"></a><a class="file" target="_blank" rel="noreferrer">打开原图 ↗</a></div></div>
+ </article>
+</template>
+<script>
+'use strict';
+const model=/*@CATALOG@*/;
+const storePath=/*@FOLDER@*/;
+const el=id=>document.getElementById(id),all=model.characters.flatMap(c=>c.images);
+const custom=new Map(),cards=[];
+let online=false,zoomCard=null;
+function pathFor(rec){return custom.get(rec.file)||(storePath?storePath+rec.file:online?rec.url:'')}
+function dimensions(r){return r.width+' × '+r.height+'  '+(r.transparent?'透明 ':'')+r.format}
+el('sub').textContent='奶蛙奶蛋工坊　/　'+model.characters.length+' 个角色　·　'+all.length+' 张原图';
+el('web').hidden=!!storePath;
+el('state').textContent=storePath?'本地图册。点图片可放大，点下方标签可切换角度。':'点击载入后从第七印象、Naiwa Hub 和 Milky Frog 读取原图。选择本地图片不会上传文件。';
+function previews(role,r){
+ if(!online||storePath||custom.has(r.file))return [];
+ if(r.preview)return [r.preview];
+ if(r.kind==='三视图合图')return role.images.filter(x=>x.preview).map(x=>x.preview);
+ return [];
+}
+function loadImage(src,alt){
+ return new Promise((resolve,reject)=>{
+   const img=new Image();img.alt=alt;img.referrerPolicy='no-referrer';
+   img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('无法读图'));img.src=src;
+ });
+}
+async function render(c){
+ const {node,role}=c,r=role.images[c.pos],src=pathFor(r);
+ const at=s=>node.querySelector(s),frame=at('.frame'),stage=at('.stage'),info=at('.info'),icon=at('.zoom');
+ at('.digits').textContent=(c.pos+1)+' / '+role.images.length;
+ at('.caption b').textContent=r.title;
+ at('.meta').textContent=dimensions(r);
+ at('.file').href=src||r.url;
+ at('.page').href=r.source;
+ at('.page').textContent=r.source.includes('milkyfrog.com')?'Milky Frog ↗':r.source.includes('naiwahub.com')?'Naiwa Hub ↗':'第七印象 ↗';
+ for(const [i,b] of Array.from(at('.variations').children).entries())b.setAttribute('aria-pressed',String(i===c.pos));
+ stage.disabled=true;frame.hidden=icon.hidden=at('.stamp').hidden=true;info.hidden=false;frame.replaceChildren();
+ const name=role.name+' · '+r.title;
+ stage.setAttribute('aria-label','放大'+name);
+ info.textContent=src?'正在载入…':'请在页首载入图片，或点下方「打开原图」';
+ const token=c.turn=Symbol();
+ clearTimeout(c.slow);
+ if(!src)return;
+ c.slow=setTimeout(()=>{
+   if(c.turn===token&&stage.disabled)info.textContent='原站响应较慢，仍在载入。也可选择对应的本地原图。';
+ },8000);
+ let urls=previews(role,r);
+ try{
+   let images;
+   if(urls.length){
+     try{
+       images=await Promise.all(urls.map((url,i)=>loadImage(url,urls.length===1?name:role.name+' · '+['正面','侧面','背面'][i])));
+       if(images.some(x=>x.naturalWidth!==512||x.naturalHeight!==512))urls=[];
+     }catch{urls=[]}
+   }
+   if(token!==c.turn)return;
+   if(!urls.length)images=[await loadImage(src,name)];
+   if(token!==c.turn)return;
+   const img=images[0];
+   if(!urls.length&&(img.naturalWidth!==r.width||img.naturalHeight!==r.height)){
+     info.textContent='来源尺寸有变化，请到原站核对。';return;
+   }
+   frame.classList.toggle('triptych',images.length===3);
+   frame.replaceChildren(...images);
+   at('.stamp').hidden=!urls.length;
+   at('.stamp').textContent=images.length===3?'三视预览':'预览';
+   info.hidden=true;frame.hidden=icon.hidden=false;stage.disabled=false;
+ }catch{
+   if(token===c.turn)info.textContent='图片暂时无法显示，可点下方「打开原图」或从本地选择。';
+ }finally{if(token===c.turn)clearTimeout(c.slow)}
+}
+function select(c,index){c.pos=(index+c.role.images.length)%c.role.images.length;c.pending=render(c)}
+let zoomTurn;
+function enlarge(c){
+ const r=c.role.images[c.pos],src=pathFor(r);
+ if(!src)return;
+ const turn=zoomTurn=Symbol(), status=el('zoomStatus'), frame=el('zoomPreview');
+ zoomCard=c;
+ el('zoomName').textContent=c.role.name+' · '+r.title;
+ el('zoomInfo').textContent=dimensions(r);
+ el('open').href=src;
+ el('large').classList.remove('native');el('scale').textContent='原始尺寸';
+ el('large').scrollTop=el('large').scrollLeft=0;
+ const img=new Image();img.id='zoomImg';img.alt=el('zoomName').textContent;img.hidden=true;
+ el('zoomImg').replaceWith(img);
+ frame.replaceChildren();frame.hidden=true;status.hidden=false;
+ status.textContent='正在读取原图…';
+ const showPreview=()=>{
+   if(turn!==zoomTurn||!img.hidden||c.role.images[c.pos]!==r)return;
+   const small=c.node.querySelector('.frame');
+   if(small.hidden||!previews(c.role,r).length)return;
+   frame.replaceChildren(...Array.from(small.children,x=>x.cloneNode()));
+   frame.classList.toggle('triptych',small.classList.contains('triptych'));
+   frame.hidden=false;
+   if(!img.complete)status.textContent='当前为预览，正在从原站载入原图…';
+ };
+ showPreview();
+ if(c.pending)c.pending.then(showPreview);
+ img.onload=()=>{
+   if(turn!==zoomTurn)return;
+   if(img.naturalWidth!==r.width||img.naturalHeight!==r.height){status.textContent='图片尺寸已变化，请查看原站。';return}
+   img.hidden=false;frame.hidden=true;frame.replaceChildren();status.hidden=true;
+ };
+ img.onerror=()=>{if(turn===zoomTurn)status.textContent='原图暂时无法显示，请点「原图」在来源站查看。'};
+ img.src=src;
+ if(!el('viewer').open)el('viewer').showModal();
+}
+el('viewer').addEventListener('close',()=>{zoomTurn=null;el('zoomImg').removeAttribute('src');el('zoomPreview').replaceChildren()});
+for(const role of model.characters){
+ const node=el('card').content.firstElementChild.cloneNode(true);
+ const c={role,node,pos:0};cards.push(c);
+ node.style.setProperty('--color',role.color);
+ node.querySelector('h2').textContent=role.name;
+ const title=document.createElement('span');title.textContent=role.latin;node.querySelector('h2').append(title);
+ node.querySelector('.hint').textContent=role.hint;node.querySelector('.note').textContent=role.detail;
+ for(const [i,r] of role.images.entries()){
+  const b=document.createElement('button');b.textContent=r.title;b.title=r.kind+' · '+dimensions(r);
+  b.onclick=()=>select(c,i);node.querySelector('.variations').append(b);
+ }
+ node.querySelector('.stage').onclick=()=>enlarge(c);
+ el('roles').append(node);render(c);
+}
+function step(diff){
+ const c=zoomCard;
+ for(let i=1;i<=c.role.images.length;i++){
+  const j=(c.pos+i*diff+c.role.images.length)%c.role.images.length;
+  if(pathFor(c.role.images[j])){select(c,j);enlarge(c);return}
+ }
+}
+el('close').onclick=()=>el('viewer').close();
+el('back').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('viewer').addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+el('scale').onclick=()=>{el('scale').textContent=el('large').classList.toggle('native')?'适应窗口':'原始尺寸'};
+for(const b of document.querySelectorAll('button[data-bg]')){
+ b.onclick=()=>{document.body.dataset.bg=b.dataset.bg;for(const other of document.querySelectorAll('button[data-bg]'))other.setAttribute('aria-pressed',String(b===other))};
+}
+el('web').onclick=()=>{
+ online=true;
+ el('state').textContent='已开启原站预览。标有「预览」的图片可点击查看原图。';
+ el('web').textContent='重新载入';cards.forEach(render);
+};
+el('pick').onclick=()=>{el('input').value='';el('input').click()};
+el('input').onchange=async()=>{
+ const items=[...el('input').files];if(!items.length)return;
+ if(!window.crypto||!crypto.subtle){el('state').textContent='当前环境不支持核对文件，请在 Chrome 或 Edge 中打开图册。';return}
+ const matched=new Map(),seen=new Set();
+ let ok=0;
+ for(const f of items){
+   if(!all.some(r=>r.bytes===f.size))continue;
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
+   const r=all.find(x=>x.sha256===hash);
+   if(!r||seen.has(r.file))continue;
+   seen.add(r.file);
+   if(custom.has(r.file))URL.revokeObjectURL(custom.get(r.file));
+   custom.set(r.file,URL.createObjectURL(f));ok++;
+   for(const c of cards){const idx=c.role.images.indexOf(r);if(idx>=0&&!matched.has(c))matched.set(c,idx)}
+ }
+ for(const [c,idx] of matched)select(c,idx);
+ el('state').textContent='本地文件内容校验通过 '+ok+' 张，重复或未匹配 '+(items.length-ok)+' 张。只在当前页面使用。';
+};
+</script>
+</body>
+</html>

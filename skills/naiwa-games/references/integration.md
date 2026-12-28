@@ -19,7 +19,7 @@
 - 试听台和示例都带[导入窗口](../assets/voice.html)。未内嵌录音时，主动选择「载入片单原声」会从 GitHub 官方 API 或原文件地址读取指定的非音乐短片，核对 SHA-256，只在当前页面解码。网络、校验或浏览器解码失败时选「选择本地文件」，支持浏览器能解码的 MP3、WAV、M4A 等。不会上传文件。页面刷新后清除本次导入。
 - 要让本地项目断网也能直接播放，给任一构建命令加 `--voice ../laugh.wav`。用自己有权使用的干净笑声，输入不超过 16 MB。预处理读取最初 30 秒，跳过开头静音，再保留最多 15 秒，绝不变速变调。素材太短时按实际长度截取。请勿把背景歌曲和其他声音混进角色音效。
 - 多次复用时执行 `python scripts/voice.py ../laugh.wav --out ../my-voice`，然后用 `--voice ../my-voice`。只在预处理单个源文件时需要 FFmpeg。保留整个原声目录和校验清单。仅本机常用时可将准备好的目录放在 `assets/local/`，后续构建自动使用。显式传 `--voice` 优先于本机默认目录。公共版不附带个人录音。
-- 含原声包时增加 `chuckle`、`laugh`、`full`。使用 `--effects` 后也要显式选中所需的角色 ID。用 `if (!audio.sfx('chuckle')) audio.combo(3)` 处理可选的短笑。浏览器自定义入口可在点击时解锁后调用 `await audio.loadVoice(await file.arrayBuffer())`，再检查 `audio.bank.effects.laugh`。小站用构建期素材，不用网页载入窗口。
+- 原声包只含结算用的 `laugh` 和试听用的 `full`。使用 `--effects` 后也要显式选中所需的角色 ID。连续命中只用 `audio.combo(chain)`。在结算事件暂停音乐，间隔约 0.64 秒后确认仍在结算页，再调用 `audio.sfx('laugh')`。浏览器自定义入口可在点击时解锁后调用 `await audio.loadVoice(await file.arrayBuffer())`，再检查 `audio.bank.effects.laugh`。小站用构建期素材，不用网页载入窗口。
 - 发布前用 `--no-voice` 向全新目录导出，检查 `audio.bank` 和打包清单。旧目录中的嵌入式 HTML 和 MP3 不会自动清空。短片许可另行核实，不能用代码许可证覆盖网络声音。
 
 示例由 [页面骨架](../assets/game.html)、[绘制](../assets/draw.js)、[跳跃](../assets/modes/relay.js)、[换道](../assets/modes/dash.js)、[配对](../assets/modes/sort.js) 和声音模块拼成。要改机制可将这些源文件复制到作品的构建目录，修改副本再构建。三个模板共用同一套操作和声音生命周期。需要全新玩法时可直接用下面的声音接口，自行实现游戏逻辑。

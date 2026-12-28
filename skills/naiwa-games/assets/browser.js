@@ -43,10 +43,10 @@ function browserBackend(files, options) {
     for (let i=from;i<to;i++) peak = Math.max(peak, Math.abs(mono[i]));
     const scale = Math.min(1, 11600/32768/peak);
     const spec = {}, clips = {};
-    for (const [id,name,secs,rank,gap] of [['chuckle','短笑',1.25,4,4200],['laugh','结算爆笑',4.06,5,3200],['full','从头听',15,5,3200]]) {
+    for (const [id,name,secs,rank,gap] of [['laugh','结算爆笑',4.06,5,3200],['full','完整爆笑',15,5,3200]]) {
       const size = Math.min(to - from, Math.round(secs*hz));
       const frag = ctx.createBuffer(1, size, hz), pcm = frag.getChannelData(0);
-      const fade = Math.min(Math.floor(size/3),Math.round((id==='chuckle'?.06:.08)*hz));
+      const fade = Math.min(Math.floor(size/3),Math.round(.08*hz));
       for (let i=0;i<size;i++) pcm[i] = mono[from+i]*scale*Math.min(1,(size-i-1)/fade);
       const ms = Math.round(size*1000/hz);
       clips[id] = frag;
