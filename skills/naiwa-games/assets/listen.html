@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>奶蛙奶蛋 · 声音试听台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182d41;--dim:#56707b;--stroke:#c9d9d2;--mint:#a6edc9;--y:#ffda57;--blue:#98d8ff}
+html{background:#f1f5ed;color:var(--ink);font-family:"Microsoft YaHei UI","PingFang SC",Arial,sans-serif;font-size:16px}
+body{margin:0;background:radial-gradient(circle at 14% 4%,#fff6cb,transparent 32rem),radial-gradient(circle at 98% 66%,#d5f0e3,transparent 35rem)}
+main{max-width:1036px;margin:auto;padding:32px 30px 24px}
+header,.top,.row,.slider,.lab,.subline,.track,.legend,.transport{display:flex;align-items:center}
+header,.top,.subline,.legend{justify-content:space-between;gap:12px}
+button,input{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button{border:none;background:none;font-weight:700;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #f89720;outline-offset:4px}
+button:active{transform:translateY(2px)}
+header{margin-bottom:22px}.logo{width:56px;height:56px;margin-right:15px;flex-shrink:0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3.3vw,32px);letter-spacing:-.8px;font-weight:950}
+h2{font-size:20px}small,.cap{font-weight:700;font-size:12px;letter-spacing:.6px;color:var(--dim)}
+header p{font-size:13px;color:var(--dim);margin-top:3px}.tag{border:1px solid #aac6b0;border-radius:40px;font-size:13px;font-weight:bold;padding:9px 16px;color:#26604e;background:#ecfcf0}
+.stage{display:grid;grid-template-columns:1.42fr 1fr;gap:16px}.console{border-radius:26px;background:#19364b;color:#fff;padding:23px 26px 22px;overflow:hidden;position:relative;box-shadow:0 5px 0 #0f2536}
+.console small{color:#a2c4d1;font-size:12px;letter-spacing:.8px}.console .light{color:#b7f9d0}
+#art{display:block;width:155px;height:155px;flex-shrink:0}
+.disc{transform-origin:90px 90px;animation:spin 10s linear infinite;animation-play-state:paused}
+.playing .disc{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}
+.now{margin-top:8px;justify-content:space-between;gap:12px}
+.now h3{font-size:clamp(23px,3.05vw,34px);letter-spacing:-.8px;color:#fff8da}
+.now p{font-size:14px;color:#adcfda;margin:8px 0 19px}
+.transport{gap:9px}.transport button{border-radius:32px;min-height:44px;padding:0 17px;font-size:15px;white-space:nowrap}
+#play{background:var(--y);color:var(--ink)}#scene{background:#33536a;color:#fff}
+#status{white-space:nowrap;margin-left:3px}
+.bar{height:5px;background:#466475;border-radius:20px;overflow:hidden;margin:12px 0 10px}.bar i{display:block;background:var(--mint);width:0;height:100%}
+.subline{min-height:18px;color:#daedf5;font-size:12px}
+#clock{white-space:nowrap;font-family:Consolas,monospace}
+.playlist{display:grid;gap:11px;grid-template-rows:1fr 1fr 1fr}
+.track{gap:14px;width:100%;padding:13px 16px;background:#ffffffcc;border:1px solid #cbded3;border-radius:18px;box-shadow:0 3px 0 #d5e1d6;text-align:left}
+.track[aria-pressed=true]{background:#fff2b4;border:2px solid #203f50;box-shadow:0 3px 0 #203f50;padding:12px 15px}
+.track:hover{border-color:#68837a}
+.num{display:grid;place-items:center;border-radius:16px;background:var(--color);width:44px;height:44px;font-size:21px;flex-shrink:0}
+.track b{font-weight:900;display:block;font-size:17px}.track span:last-child{margin-left:auto;white-space:nowrap;font-family:Consolas,monospace;font-size:14px}
+.track small{display:block;margin-top:3px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:20px 0 22px;background:#fff9;border-radius:20px;border:1px solid #cfdfd5;padding:8px 20px}
+.slider{gap:12px;font-size:14px;font-weight:700}.slider button{padding:8px 0;text-align:left;min-width:68px;white-space:nowrap}.slider input{flex:1;min-width:30px;max-width:100%;accent-color:#246855;width:100%}.slider output{min-width:38px;text-align:right;font-family:Consolas,monospace;font-size:14px}
+.slider button[aria-pressed=true]{color:#ae5048}
+.legend{flex-wrap:wrap;margin:0 0 13px}.legend p{font-size:13px;color:var(--dim)}.pads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 11px}
+.pad{min-height:77px;text-align:left;position:relative;background:var(--body);border-radius:16px;padding:12px 15px 12px;border:1px solid #253d4e29;box-shadow:0 4px 0 var(--shade);transition:transform .1s,box-shadow .1s,filter .1s}
+.pad:hover{filter:brightness(1.025);border-color:#29445091;transform:translateY(-1px)}
+.pad strong{display:block;margin-top:5px;font-size:17px;font-weight:900;letter-spacing:.2px}
+.pad small{font-size:11px;color:#1733439c;letter-spacing:0}
+.pad svg{position:absolute;right:11px;top:13px;width:23px;height:15px}
+.pad.struck,.pad:active{transform:translateY(4px);box-shadow:0 0 0 var(--shade);outline:2px solid #174353;filter:brightness(1.07)}
+footer{color:var(--dim);font-size:12px;line-height:1.7;padding:22px 0 0;display:flex;justify-content:space-between;gap:12px}
+#notice{color:#b43920;font-size:13px}
+@media(max-width:860px){main{padding:22px 18px}.console{padding:21px}#art{width:115px;height:115px}.now{margin:18px 0}.stage{grid-template-columns:1.28fr 1fr}.track{gap:10px}.num{width:35px;height:35px}.track span:last-child{font-size:12px}.pads{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:740px){.stage{grid-template-columns:1fr}.playlist{grid-template-columns:repeat(3,1fr);gap:8px;grid-template-rows:auto}.track,.track[aria-pressed=true]{justify-content:center;text-align:center;padding:10px 4px;border-width:1.5px}.track small{font-size:11px;letter-spacing:0}.track b{font-size:14px}.track .num,.track span:last-child{display:none}.now{margin:9px 0;justify-content:space-evenly}.levels{gap:8px 20px;margin:16px 0 19px}.slider{gap:8px}.tag{display:none}.legend p{font-size:12px}.pad{padding:10px}.pad strong{font-size:15px}.pads{grid-template-columns:repeat(3,1fr);gap:10px 8px}.logo{width:42px;height:42px;margin-right:10px}header{margin-bottom:15px}header p{font-size:12px}.transport button{font-size:14px;padding:0 15px}footer{display:block}#art{width:124px;height:124px}}
+@media(max-width:540px){.levels{grid-template-columns:1fr;gap:0;padding:7px 16px}.console{padding:18px 16px}.console small{font-size:11px}.now{justify-content:space-between;gap:6px}.now p{margin-top:5px;margin-bottom:12px;font-size:12px}.transport{gap:5px}.transport button{padding:0 13px;font-size:13px;min-height:40px}#art{width:29vw;height:29vw}.legend{gap:4px}.legend h2{font-size:18px}.legend p{font-size:11px}.pad{min-height:69px}.pad svg{width:18px;right:10px}.pad strong{font-size:15px}.subline{font-size:11px}main{padding:18px 14px}}
+@media(max-width:365px){main{padding:14px 10px}.now h3{font-size:21px}.transport button{padding:0 10px}.track b{font-size:13px}.legend{align-items:flex-start;flex-direction:column}#art{width:25vw;height:25vw}.pad svg{width:15px}.console{padding:16px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#role{position:relative;background:#ffe483;border:1.5px solid #d8b24f;box-shadow:0 4px #cfa347;border-radius:22px;margin-bottom:22px;padding:19px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.role-title{flex:1;min-width:210px}
+.role-title h2{font-size:23px;font-weight:900;letter-spacing:-.4px}
+#story{font-size:13px;margin-top:4px;color:#453e28}
+#roleKeys{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#role button{font-size:14px;color:#163647;background:#fff9de;border:1px solid #c7a64d;padding:12px 17px;border-radius:30px;min-height:43px}
+#role button.primary{background:#16384b;color:white;border-color:#16384b}
+#role button.struck{box-shadow:0 0 0 3px #378561;background:#b2ebc6;color:#19384b}
+#role #change:not(.primary){padding:8px 4px;color:#495034;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+#role [hidden]{display:none}
+#role #roleTime{position:absolute;bottom:0;left:5%;height:3px;width:90%;border-radius:6px;background:#ba933d35;overflow:hidden}
+#roleTime i{display:block;height:100%;background:#148261}
+#notice{margin-bottom:10px}
+@media(max-width:780px){#role{display:block;padding:14px 16px 16px}#roleKeys{margin-top:12px;gap:8px}.role-title h2{font-size:20px}#role button{padding:10px 13px;font-size:13px;min-height:40px}#role #change{padding:6px 4px}#story{font-size:12px}}
+@media(max-width:540px){#role button{padding:9px 11px;font-size:13px}#role{padding:13px 12px 14px}#roleKeys{gap:6px}.now h3{font-size:21px}.pad strong{font-size:14px}.track b{font-size:13px}.legend p{font-size:11px}}
+@media(max-width:365px){#role button{font-size:12px;padding:8px}#role #change:not(.primary){padding:4px 0}#roleKeys{gap:4px}.track b{font-size:12px}.now h3{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="lab">
+<svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="2" y="2" width="56" height="56" rx="19" fill="#9ee5b8" stroke="#183d50" stroke-width="3"/><path d="M13 32v-5m8 12V22m9 22V16m9 21V24m8 8v-5" stroke="#183d50" stroke-linecap="round" stroke-width="5"/><circle cx="45" cy="13" r="5" fill="#ffdc55" stroke="#183d50" stroke-width="2"/></svg>
+<div><h1>奶蛙奶蛋 · 声音试听台</h1><p>角色原声　/　3 首原创配乐　/　19 枚游戏音效</p></div></div><span class="tag">本地播放</span>
+</header>
+<section id="role" aria-label="奶蛙笑声">
+<div class="role-title"><h2 id="roleName">奶蛙爆笑</h2><p id="story" role="status"></p></div>
+<div id="roleKeys"><button id="pad-full" class="primary" hidden>▶ 从头听</button><button id="pad-laugh" hidden>结算</button><button id="pad-chuckle" hidden>短笑</button><button id="change" class="primary">载入原声</button></div>
+<div id="roleTime" hidden><i id="elapsed"></i></div>
+</section>
+<p id="notice" role="alert"></p>
+<section class="stage"  aria-label="配乐">
+<div class="console" id="deck">
+<div class="top"><small id="tempo">112 BPM</small><small class="light" id="status" aria-live="polite">等待播放</small></div>
+<div class="row now">
+<div>
+<h3 id="title"></h3><p id="instruments"></p>
+<div class="transport"><button id="play">▶ 播放</button><button id="scene">一局连听</button></div>
+</div>
+<svg id="art" viewBox="0 0 180 180" aria-hidden="true">
+<circle cx="90" cy="95" r="83" fill="#102839"/>
+<g class="disc">
+<circle cx="90" cy="90" r="81" fill="#34576a" stroke="#577e8e" stroke-width="1"/>
+<g stroke="#7394a0" stroke-opacity=".42" fill="none"><circle cx="90" cy="90" r="74"/><circle cx="90" cy="90" r="68"/><circle cx="90" cy="90" r="62"/><circle cx="90" cy="90" r="56"/><circle cx="90" cy="90" r="50"/></g>
+<path d="M22 90A68 68 0 0 1 71 25M159 91a68 68 0 0 1-34 58" stroke="#d9ffff" stroke-opacity=".16" stroke-linecap="round" stroke-width="17" fill="none"/>
+<circle id="label" cx="90" cy="90" r="45" fill="#ffdb66"/>
+<path d="M114 83c15 21-3 34-25 34s-32-8-29-26c2-12 11-11 15-21 7-12 20-15 30-3Z" fill="#fffdf3"/><circle cx="90" cy="90" r="14" fill="#ffb837"/><circle cx="90" cy="90" r="5" fill="#17384d"/>
+<circle cx="88" cy="13" r="3" fill="#bceede"/></g>
+<path d="M158 18v36L138 87" stroke="#163346" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M156 16v36L136 85" stroke="#d7e9df" fill="none" stroke-width="7" stroke-linecap="round"/>
+<circle cx="156" cy="18" r="12" fill="#c3e4e0" stroke="#142e40" stroke-width="4"/><rect transform="rotate(30 137 84)" x="130" y="72" width="14" height="24" rx="4" fill="#9de7bc" stroke="#183d50" stroke-width="2"/>
+</svg>
+</div>
+<div class="bar"><i id="progress"></i></div>
+<div class="subline"><span id="cue" role="status">点曲目切歌，点下方音效试听</span><span id="clock">0:00 / 0:30</span></div>
+</div>
+<div class="playlist" id="tracks"></div>
+</section>
+<section class="levels" aria-label="分轨音量">
+<div class="slider"><button id="mutemusic" aria-label="切换音乐静音">音乐</button><input id="music" aria-label="音乐音量" type="range" min="0" max="100"><output id="vmusic" for="music"></output></div>
+<div class="slider"><button id="mutefx" aria-label="切换音效静音">音效</button><input id="fx" aria-label="音效音量" type="range" min="0" max="100"><output id="vfx" for="fx"></output></div>
+</section>
+<div class="legend"><h2>音效打击垫</h2><p>可以单独听，也可以跟着音乐点按</p></div>
+<div class="pads" id="pads"></div>
+<footer><div>单听笑声时，配乐会暂时静音。</div><div>空格播放或暂停音乐　·　Esc 停止</div></footer>
+
+</main>
+<!--@VOICE@-->
+<script>/*@AUDIO@*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const key='naiwa-soundlab-voice-v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch(_){}
+let lastError='';
+const deck=createNaiwaAudio({music:saved.music,fx:saved.fx,audition:true,
+  onMix(v){try{localStorage.setItem(key,JSON.stringify(v))}catch(_){}},
+  onError(id){lastError=id;$('notice').textContent='播放遇到问题，请重新点击播放或检查浏览器音频权限。音源 '+id;},
+  onPlaying(id){if(lastError&&(lastError===id||lastError==='unlock'||lastError==='resume'||(tracks[lastError]&&tracks[id]))){lastError='';$('notice').textContent=''}}
+});
+const {tracks,effects}=deck.bank;
+const caption={hop:'低管在问，哨声在答',disco:'短号抢拍，拨弦接话',pond:'木头轻响，草丛里有鸟叫'};
+const colors={hop:'#ffdb66',disco:'#ffa68f',pond:'#94dfc4'};
+const colorPads={'角色':['#ffdf76','#ceaa45'],'动作':['#ceebff','#a8c6de'],'奖励':['#ffe8ae','#d9be79'],'连击':['#bcf2d5','#93c8ad'],'道具':['#dfdcff','#b3acd7'],'结算':['#ffd2c4','#dca795']};
+colorPads['环境']=['#cef0e3','#92bdac'];
+let selected='hop', sequence=0, timers=[], previous={}, strikes={};
+let roleStart=0,roleLength=0,roleId='',roleText='';
+const voiceKeys=['full','laugh','chuckle'];
+function roleStatus(origin){
+  const live=!!effects.full;
+  for(const k of voiceKeys)$('pad-'+k).hidden=!live;
+  $('roleName').textContent=live?'奶蛙爆笑 · '+origin:'奶蛙爆笑';
+  $('change').textContent=live?'换音源':'载入原声';
+  $('change').classList.toggle('primary',!live);
+  roleText=live?'原速播放　·　'+(effects.full.ms/1000).toFixed(2)+' 秒　·　结算和短笑取自同一录音':'可载入片单原声，也能使用本地文件。';
+  $('story').textContent=roleText;
+}
+function clearRole(){
+  if(roleId)$('pad-'+roleId).classList.remove('struck');
+  roleId='';roleStart=roleLength=0;$('roleTime').hidden=true;
+  $('pad-full').textContent='▶ 从头听';
+  $('pad-laugh').textContent='结算';
+  $('pad-chuckle').textContent='短笑';
+  $('story').textContent=roleText;
+}
+function lightRole(id){
+  clearRole();roleStart=performance.now();roleLength=effects[id].ms;roleId=id;
+  $('roleTime').hidden=false;$('elapsed').style.width='0%';
+  $('pad-'+id).textContent='■ 停止';$('pad-'+id).classList.add('struck');
+  $('story').textContent=effects[id].name+'　·　'+(roleLength/1000).toFixed(2)+' 秒';
+}
+function testRole(id) {
+  const stop=roleId===id;
+  resetScene();deck.reset();deck.unlock();
+  if(stop)return;
+  if(!deck.status().fx){deck.setMix('fx',previous.fx||.78);refreshMix()}
+  strike(id);
+}
+const openVoice=voicePanel(deck,origin=>{roleStatus(origin);testRole('laugh')});
+$('change').onclick=()=>{resetScene();deck.stop();openVoice()};
+for(const id of voiceKeys)$('pad-'+id).onclick=()=>testRole(id);
+roleStatus(deck.bank.voice);
+function resetScene(){
+  clearRole();
+  timers.forEach(clearTimeout);timers=[];sequence++;$('scene').textContent='一局连听';
+}
+function choose(id,autoplay=true){
+  resetScene();selected=id;const v=tracks[id];
+  $('title').textContent=v.name;$('instruments').textContent=caption[id];$('tempo').textContent=v.bpm+' BPM　·　'+v.style;
+  $('label').setAttribute('fill',colors[id]);
+  for(const tag of Object.keys(tracks))$('song-'+tag).setAttribute('aria-pressed',String(tag===id));
+  if(autoplay){deck.reset();deck.play(id);$('cue').textContent=deck.status().music?'循环播放中，点音效试试。':'音乐已静音，点播放可恢复。';}
+}
+for(const [id,t] of Object.entries(tracks)){
+  const b=document.createElement('button');b.className='track';b.id='song-'+id;
+  b.style.setProperty('--color',colors[id]);
+  b.innerHTML='<span class="num">'+({hop:'↗',disco:'ϟ',pond:'≈'})[id]+'</span><span><b>'+t.name+'</b><small>'+t.style+'</small></span><span>'+t.bpm+' BPM</span>';
+  b.onclick=()=>choose(id);$('tracks').appendChild(b);
+}
+for(const [i,id] of ['crack','birds','tap','launch','bounce','plop','coin','combo1','combo2','combo3','combo4','spring','boost','shield','warning','block','hurt','win','fail'].entries()){
+  const b=document.createElement('button');const e=effects[id];b.id='pad-'+id;b.className='pad';
+  b.style.setProperty('--body',colorPads[e.group][0]);b.style.setProperty('--shade',colorPads[e.group][1]);
+  b.innerHTML='<small>'+e.group+' · '+(e.ms/1000).toFixed(2)+'s</small><strong>'+e.name+'</strong><svg aria-hidden="true" viewBox="0 0 25 16">'+Array.from({length:6},(_,j)=>{const h=2+((j*9+i*7)%12);return '<rect x="'+(j*4)+'" y="'+(8-h/2)+'" width="2.6" height="'+h+'" rx="1.3" fill="#18384e" opacity=".6"/>'}).join('')+'</svg>';
+  b.onclick=()=>{resetScene();deck.reset();deck.unlock();strike(id)};$('pads').appendChild(b);
+}
+function strike(id,txt){
+  const ok=deck.sfx(id), b=$('pad-'+id);
+  if(!ok&&!deck.status().fx){$('cue').textContent='音效已静音，点击音效开关恢复。';return;}
+  if(!ok&&!txt){$('cue').textContent=id==='laugh'?'奶蛙在喘气，稍等再笑。':'稍等一下再点。';return;}
+  $('cue').textContent=txt||effects[id].name;
+  if(!ok)return;
+  if(voiceKeys.includes(id)){lightRole(id);return;}
+  clearTimeout(strikes[id]);b.classList.add('struck');
+  strikes[id]=setTimeout(()=>b.classList.remove('struck'),Math.max(155,effects[id].ms));
+}
+
+function listen(){
+  if(timers.length){resetScene();deck.reset();$('cue').textContent='连听已停。';return;}
+  resetScene();deck.reset();deck.play(selected);
+  const ticket=sequence;
+  $('scene').textContent='停止连听';
+  const beats=[[0,'birds','草丛里传来鸟叫'],[1220,'tap','壳里有动静'],[1780,'crack','蛋壳裂开了'],[2460,'launch','奶蛋跳出来'],[3020,'combo1'],[3550,'combo2'],[4080,'combo3'],[4600,'combo4'],[5210,'fail','扑空了…']];
+  const voiced=effects.laugh&&deck.status().fx;
+  if(voiced)beats.push([5820,'laugh','奶蛙爆笑']);
+  for(const [when,id,txt] of beats)timers.push(setTimeout(()=>{if(ticket===sequence)strike(id,txt)},when));
+  timers.push(setTimeout(()=>{if(ticket!==sequence)return;resetScene();$('cue').textContent='演示结束，音乐继续循环。'},voiced?6070+effects.laugh.ms:6000));
+}
+function toggle(){
+  const s=deck.status();
+  if(s.wanted&&!s.musicPaused&&s.music){
+    resetScene();deck.reset();deck.pauseMusic();$('cue').textContent='音乐暂停，可单听音效。';
+  }else{
+    if(!deck.status().music)deck.setMix('music',previous.music||.46);
+    deck.play(selected);$('cue').textContent='循环播放中。';
+  }
+  refreshMix();
+}
+function refreshMix(){
+  const s=deck.status();for(const key of ['music','fx']){
+    const v=s[key];$(key).value=Math.round(v*100);$('v'+key).textContent=$(key).value+'%';
+    $('mute'+key).textContent=(key==='music'?'音乐':'音效')+(v?' ●':' ○');
+    $('mute'+key).setAttribute('aria-pressed',String(!v));
+  }
+}
+for(const k of ['music','fx']){
+  $(k).oninput=()=>{deck.unlock();const v=Number($(k).value)/100;if(v)previous[k]=v;deck.setMix(k,v);refreshMix()};
+  $('mute'+k).onclick=()=>{const v=deck.status()[k];deck.unlock();if(v)previous[k]=v;deck.setMix(k,v?0:previous[k]||(k==='music'?.46:.78));refreshMix()};
+}
+$('play').onclick=toggle;$('scene').onclick=listen;
+function stopAll(){resetScene();deck.stop();$('cue').textContent='声音已停止。'}
+document.addEventListener('keydown',e=>{
+  if(e.repeat||$('voiceDialog').open)return;
+  if(e.code==='Escape')stopAll();
+  if(e.code==='Space'&&!['BUTTON','INPUT'].includes(e.target.tagName)){e.preventDefault();toggle();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(timers.length||roleId)){resetScene();$('cue').textContent='演示中断，可重新连听。'}});
+function paint(){
+  const s=deck.status();
+  if(roleId){
+    const pos=(performance.now()-roleStart)/roleLength;
+    if(pos>=1||!s.voices||!s.fx)clearRole();
+    else $('elapsed').style.width=(pos*100)+'%';
+  }
+  $('deck').classList.toggle('playing',s.active);
+  const status=s.paused||s.wanted&&s.musicPaused?'已暂停':s.wanted&&!s.music?'音乐已静音':s.active?(s.ducked?'音乐暂降':'正在循环'):s.wanted?'准备播放':'等待播放';
+  if($('status').textContent!==status)$('status').textContent=status;
+  const play=s.wanted&&!s.musicPaused&&s.music?'Ⅱ 暂停':'▶ 播放';
+  if($('play').textContent!==play)$('play').textContent=play;
+  $('clock').textContent='0:'+String(Math.floor(s.time)).padStart(2,'0')+' / 0:30';
+  $('progress').style.width=(s.time/30*100)+'%';
+}
+choose(selected,false);refreshMix();paint();setInterval(paint,85);
+</script>
+</body></html>

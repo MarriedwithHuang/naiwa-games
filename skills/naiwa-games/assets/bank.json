@@ -1,0 +1,239 @@
+{
+  "tracks": {
+    "hop": {
+      "name": "谁先憋不住",
+      "style": "低管 · 小哨",
+      "bpm": 112,
+      "ms": 30000,
+      "peak": -5.5,
+      "kb": 469.8
+    },
+    "disco": {
+      "name": "一本正经地跑",
+      "style": "短号 · 拨弦",
+      "bpm": 128,
+      "ms": 30000,
+      "peak": -4.8,
+      "kb": 469.8
+    },
+    "pond": {
+      "name": "蛋里有动静",
+      "style": "竹笛 · 鸟鸣",
+      "bpm": 96,
+      "ms": 30000,
+      "peak": -3.3,
+      "kb": 469.8
+    }
+  },
+  "effects": {
+    "tap": {
+      "name": "壳轻响",
+      "group": "动作",
+      "volume": 0.32,
+      "gap": 75,
+      "rank": 0,
+      "duck": 0,
+      "ms": 86,
+      "peak": -3.5,
+      "kb": 1.9
+    },
+    "launch": {
+      "name": "蹬荷叶",
+      "group": "动作",
+      "volume": 0.46,
+      "gap": 110,
+      "rank": 1,
+      "duck": 0,
+      "ms": 184,
+      "peak": -6.4,
+      "kb": 3.1
+    },
+    "plop": {
+      "name": "弹一下",
+      "group": "动作",
+      "volume": 0.56,
+      "gap": 86,
+      "rank": 1,
+      "duck": 0,
+      "ms": 282,
+      "peak": -11.3,
+      "kb": 4.0
+    },
+    "bounce": {
+      "name": "软着陆",
+      "group": "动作",
+      "volume": 0.48,
+      "gap": 100,
+      "rank": 1,
+      "duck": 0,
+      "ms": 381,
+      "peak": -12.2,
+      "kb": 5.2
+    },
+    "coin": {
+      "name": "小奖励",
+      "group": "奖励",
+      "volume": 0.39,
+      "gap": 140,
+      "rank": 1,
+      "duck": 0,
+      "ms": 137,
+      "peak": -7.3,
+      "kb": 2.5
+    },
+    "crack": {
+      "name": "蛋壳裂开",
+      "group": "动作",
+      "volume": 0.67,
+      "gap": 400,
+      "rank": 3,
+      "duck": 350,
+      "ms": 429,
+      "peak": -3.6,
+      "kb": 5.9
+    },
+    "birds": {
+      "name": "草丛鸟鸣",
+      "group": "环境",
+      "volume": 0.26,
+      "gap": 3800,
+      "rank": 0,
+      "duck": 0,
+      "ms": 1720,
+      "peak": -7.5,
+      "kb": 20.9
+    },
+    "hurt": {
+      "name": "磕碰",
+      "group": "结算",
+      "volume": 0.49,
+      "gap": 230,
+      "rank": 3,
+      "duck": 200,
+      "ms": 496,
+      "peak": -3.7,
+      "kb": 6.5
+    },
+    "win": {
+      "name": "破壳成功",
+      "group": "奖励",
+      "volume": 0.6,
+      "gap": 390,
+      "rank": 3,
+      "duck": 295,
+      "ms": 390,
+      "peak": -4.0,
+      "kb": 5.2
+    },
+    "fail": {
+      "name": "扑空",
+      "group": "结算",
+      "volume": 0.59,
+      "gap": 450,
+      "rank": 3,
+      "duck": 460,
+      "ms": 596,
+      "peak": -3.9,
+      "kb": 7.7
+    },
+    "combo1": {
+      "name": "弹壳一阶",
+      "group": "连击",
+      "volume": 0.51,
+      "gap": 93,
+      "rank": 2,
+      "duck": 0,
+      "ms": 273,
+      "peak": -11.6,
+      "kb": 4.0
+    },
+    "combo2": {
+      "name": "弹壳二阶",
+      "group": "连击",
+      "volume": 0.51,
+      "gap": 93,
+      "rank": 2,
+      "duck": 0,
+      "ms": 225,
+      "peak": -9.2,
+      "kb": 3.4
+    },
+    "combo3": {
+      "name": "弹壳三阶",
+      "group": "连击",
+      "volume": 0.51,
+      "gap": 93,
+      "rank": 2,
+      "duck": 0,
+      "ms": 191,
+      "peak": -8.1,
+      "kb": 3.1
+    },
+    "combo4": {
+      "name": "弹壳四阶",
+      "group": "连击",
+      "volume": 0.51,
+      "gap": 93,
+      "rank": 2,
+      "duck": 0,
+      "ms": 166,
+      "peak": -8.8,
+      "kb": 2.8
+    },
+    "shield": {
+      "name": "护盾开启",
+      "group": "道具",
+      "volume": 0.48,
+      "gap": 220,
+      "rank": 3,
+      "duck": 185,
+      "ms": 266,
+      "peak": -5.5,
+      "kb": 4.0
+    },
+    "warning": {
+      "name": "即将失效",
+      "group": "道具",
+      "volume": 0.48,
+      "gap": 280,
+      "rank": 4,
+      "duck": 145,
+      "ms": 126,
+      "peak": -3.9,
+      "kb": 2.2
+    },
+    "block": {
+      "name": "挡住了",
+      "group": "道具",
+      "volume": 0.48,
+      "gap": 160,
+      "rank": 3,
+      "duck": 130,
+      "ms": 196,
+      "peak": -4.2,
+      "kb": 3.1
+    },
+    "spring": {
+      "name": "弹簧",
+      "group": "道具",
+      "volume": 0.48,
+      "gap": 190,
+      "rank": 2,
+      "duck": 0,
+      "ms": 367,
+      "peak": -6.3,
+      "kb": 5.2
+    },
+    "boost": {
+      "name": "冲刺",
+      "group": "道具",
+      "volume": 0.48,
+      "gap": 260,
+      "rank": 2,
+      "duck": 0,
+      "ms": 356,
+      "peak": -4.1,
+      "kb": 4.9
+    }
+  }
+}

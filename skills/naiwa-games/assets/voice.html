@@ -1,0 +1,94 @@
+<style>
+#voiceDialog{padding:0;color:#16394b;background:#fffdf2;border-radius:24px;box-shadow:0 12px 50px #05233050;border:2px solid #19394c;width:min(420px,92vw);max-height:90svh;overflow:auto;line-height:1.55}
+#voiceDialog::backdrop{background:#102d40a3;backdrop-filter:blur(3px)}
+#voiceDialog section{padding:22px;display:grid;gap:11px}
+#voiceDialog p,#voiceDialog h2{margin:0}
+#voiceDialog h2{font-size:21px}
+#voiceDialog p{font-size:14px}
+#voiceDialog a{color:#206850;font-weight:700}
+#voiceDialog button{font-size:15px;min-height:45px;position:static;width:100%;display:block;padding:8px;border:1.5px solid #153a4b;background:#ffde71;color:#16384a;border-radius:30px;box-shadow:0 2px #16384a}
+#voiceDialog button:disabled{cursor:progress;opacity:.58}
+#voiceDialog #localVoice{background:#c7f3d9}
+#voiceDialog #exitVoice{border:0;background:none;box-shadow:none;min-height:35px;color:#395967}
+#voiceDialog #voiceMsg{font-size:13px;color:#86351b}
+#voiceDialog #voiceMsg:empty{display:none}
+</style>
+<dialog id="voiceDialog" aria-labelledby="voiceHeading">
+<section>
+<h2 id="voiceHeading">载入笑声</h2>
+<p><a href="https://naiwahub.com/zh/memes/ghn-naiwa-universe-16da121cfe57" rel="noreferrer" target="_blank">片单里的《奶蛙爆笑》</a> 来自 NaiWa-Universe。点击下方按钮才会从 GitHub 读取约 825 KB 的源文件。</p>
+<button id="remoteVoice" type="button">载入片单原声</button>
+<button id="localVoice" type="button">选择本地文件</button>
+<input id="voiceInput" type="file" accept="audio/*,video/mp4,.m4a,.mp4" hidden>
+<p>也可选择自己有权使用的笑声音频。仅在当前页面处理，刷新后恢复默认。第三方录音未随代码授权。</p>
+<p role="status" id="voiceMsg"></p>
+<button id="exitVoice" type="button">返回</button>
+</section>
+</dialog>
+<script>
+function voicePanel(mixer, changed) {
+  const el = s=>document.getElementById(s);
+  const dialog = el('voiceDialog'), remote = el('remoteVoice'), local = el('localVoice');
+  const input = el('voiceInput'), msg = el('voiceMsg');
+  const url = 'https://raw.githubusercontent.com/WencueCryforme/NaiWa-Universe/b717bc9980922b649815f4626c2f2b7949172d70/dist/video/奶蛙爆笑合集/奶蛙爆笑.mp4';
+  const blob = 'https://api.github.com/repos/WencueCryforme/NaiWa-Universe/git/blobs/76a94ce6a0e70b143800ae36b6e4b3a38ce16945';
+  const expected = '16da121cfe57edd040cb55931d76bf670caa95f25ab3414995d0d4b091e47135';
+  let task, busy=false;
+  function wait(on) { busy=on;local.disabled=remote.disabled=on; }
+  async function read(file) {
+    if(busy)return;
+    mixer.unlock();wait(true);
+    const ctrl=task=new AbortController();
+    const timeout=setTimeout(()=>ctrl.abort(),35000);
+    try {
+      msg.textContent=file?'正在读取本地音频…':'正在连接 GitHub…';
+      let bytes;
+      if(file){
+        if(!file.size || file.size>16*1024*1024)throw new Error('请选择不超过 16 MB 的笑声文件。');
+        bytes=await file.arrayBuffer();
+      }else{
+        for (const [src,headers] of [[blob,{Accept:'application/vnd.github.raw+json'}],[url,{}]]){
+          const attempt=new AbortController(),cancel=()=>attempt.abort();
+          const id=setTimeout(cancel,src===blob?14000:20000);
+          ctrl.signal.addEventListener('abort',cancel);
+          try{
+            const r=await fetch(src,{headers,credentials:'omit',referrerPolicy:'no-referrer',signal:attempt.signal});
+            if(!r.ok)throw new Error('源文件暂时无法访问，请选本地音频。');
+            bytes=await r.arrayBuffer();
+            break;
+          }catch(e){
+            if(ctrl.signal.aborted||src===url)throw e;
+            msg.textContent='正在尝试 GitHub 原始文件地址…';
+          }finally{
+            clearTimeout(id);ctrl.signal.removeEventListener('abort',cancel);
+          }
+        }
+      }
+      if(task!==ctrl)return;
+      const digest=window.crypto && crypto.subtle ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join(''):'';
+      if(!file && digest!==expected)throw new Error('无法校验源文件，请使用本地音频。');
+      if(task!==ctrl)return;
+      msg.textContent='正在解码笑声…';
+      await mixer.loadVoice(bytes,ctrl.signal);
+      if(task!==ctrl)return;
+      const origin=digest===expected?'片单原声':'本地笑声';
+      dialog.close();
+      changed(origin);
+    } catch(e) {
+      if(task!==ctrl)return;
+      msg.textContent=ctrl.signal.aborted?'连接超时，请使用本地音频。':
+        (e.name==='EncodingError'?'浏览器无法解码这个格式，请选择 MP3 或 WAV。':
+        e instanceof TypeError?'网络不可用，请检查连接或选择本地音频。':e.message);
+    } finally {
+      clearTimeout(timeout);
+      if(task===ctrl){task=null;wait(false)}
+    }
+  }
+  remote.onclick=()=>read(null);
+  local.onclick=()=>{input.value='';input.click()};
+  input.onchange=()=>{if(input.files[0])read(input.files[0])};
+  el('exitVoice').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(task)task.abort();task=null;wait(false)});
+  return ()=>{if(!dialog.open){msg.textContent='';dialog.showModal()}};
+}
+</script>

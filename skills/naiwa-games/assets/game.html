@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>荷塘游戏</title>
+<style>
+*{box-sizing:border-box}
+body,html{padding:0;margin:0;height:100%;background:#d1f3e9;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif}
+body{display:grid;place-items:center;overscroll-behavior:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 10%,#fffacc,transparent 58%),linear-gradient(165deg,#c7eee4,#84d8d9)}
+main{position:relative;width:min(100vw,58.8vh,495px);width:min(100vw,calc((100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*0.58823),495px);aspect-ratio:400/680;isolation:isolate;overflow:hidden;border-radius:24px;box-shadow:0 19px 42px #19475328;container-type:inline-size;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;font-weight:900;color:#143848;position:absolute;cursor:pointer;border:2px solid #173c4e;background:#fffdf2;box-shadow:0 3px 0 #173c4e23;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none!important}
+button[hidden]{display:none}button:focus-visible{outline:3px solid #ff7337;outline-offset:2px}
+.sound,#pause{font-size:clamp(12px,3.5cqw,17px);top:2.6%;border-radius:99px;height:6.5%;min-height:32px;width:14.4%;padding:0}
+.sound[aria-pressed=true]{color:#62797c;text-decoration:line-through;background:#c7dbd7;border-color:#628087}
+#music{right:20.5%}#fx{right:4%}#pause{right:37%;width:11%;font-size:18px}
+#go{top:80.4%;left:20%;width:60%;height:9.6%;font-size:clamp(16px,5.5cqw,27px);border-radius:40px;border-width:3px;background:linear-gradient(#ffe992,#ffcb48);box-shadow:0 5px 0 #163f4f,inset 0 3px 0 #fff7cf;letter-spacing:.06em}
+#go:disabled{filter:grayscale(.65);cursor:default}
+#tip{pointer-events:none;position:absolute;left:5%;right:5%;bottom:3%;font-size:clamp(11px,3.3cqw,16px);text-align:center;color:#164354;font-weight:bold}
+#err{position:absolute;left:5%;right:5%;bottom:0;color:#86351b;background:#fff6da;font-size:12px;text-align:center}
+@media(max-width:510px){main{border-radius:0;box-shadow:none}}
+@media(max-aspect-ratio:5/9){main{border-radius:20px;box-shadow:0 10px 28px #1647501f}}
+@media(orientation:landscape) and (max-height:560px) and (min-aspect-ratio:4/3){
+  main{width:min(100vw,200svh);height:100svh;aspect-ratio:auto;box-shadow:none;border-radius:0}
+  canvas{position:absolute;height:100%;width:auto;aspect-ratio:400/680;left:50%;transform:translateX(-50%);border-radius:16px}
+  #music,#fx,#pause{left:4.5%;right:auto;width:19%;min-height:38px;height:13.5%;font-size:clamp(14px,4.3vh,19px);white-space:nowrap}
+  #music{top:24%}#fx{top:43%}#pause{top:62%}
+  #go{left:auto;right:3.3%;width:21.5%;top:36%;height:15%;font-size:clamp(14px,4.2vh,20px);white-space:nowrap;padding:0;letter-spacing:0}
+  #tip{left:auto;right:2.5%;width:23%;top:58%;bottom:auto;font-size:clamp(12px,3.6vh,17px);line-height:1.65;text-wrap:balance}
+  #tip span{display:block}#tip b{display:none}
+  #go[hidden]+#tip{top:41%}
+}
+#roleActions{position:absolute;top:60.5%;left:0;right:0;display:flex;justify-content:center;gap:6px;align-items:center}
+#roleActions[hidden]{display:none}
+#roleActions button{position:static;border-radius:99px;font-size:clamp(11px,3.25cqw,16px);min-height:clamp(28px,8cqw,40px);border-width:1.5px;padding:0 13px;box-shadow:0 2px 0 #12384835;background:#feffefd9}
+#roleActions #voiceTry{background:#ffea93}
+@media(orientation:landscape) and (max-height:560px) and (min-aspect-ratio:4/3){
+  #roleActions{left:auto;right:2.5%;width:23%;top:4%;flex-wrap:wrap;gap:4px}
+  #roleActions button{font-size:12px;min-height:28px;padding:0 11px}
+}
+</style>
+</head>
+<body>
+<main>
+<canvas id="stage" aria-label="游戏区" tabindex="0"></canvas>
+<button id="music" class="sound">音乐</button><button id="fx" class="sound">音效</button>
+<button id="pause" hidden aria-label="暂停">Ⅱ</button>
+<button id="go">开始</button><div id="tip" aria-live="polite"></div><div id="err" role="alert"></div>
+<div id="roleActions" hidden><button id="voiceTry" hidden>▶ 听笑声</button><button id="voiceOpen">载入奶蛙原声</button></div>
+</main>
+<!--@VOICE@-->
+<script>/*@AUDIO@*/</script>
+<script>
+'use strict';
+const cfg=/*@SETTINGS@*/;
+document.title=cfg.title;
+const $=t=>document.getElementById(t), cvs=$('stage'), ctx=cvs.getContext('2d');
+const key='pond-play.'+cfg.mode+'.'+cfg.title;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(key+k))??d}catch(_){return d}};
+const write=(k,v)=>{try{localStorage.setItem(key+k,JSON.stringify(v))}catch(_){}};
+let audioIssue='',imageIssue='';
+function message(){$('err').textContent=audioIssue?'声音未能播放，请检查浏览器权限并重新点按。':imageIssue}
+const audio=createNaiwaAudio({...read('.audio',{}),onMix:m=>write('.audio',m),
+ onError:id=>{audioIssue=id;message()},
+ onPlaying:id=>{if(audioIssue===id||audioIssue==='unlock'||audioIssue==='resume'){audioIssue='';message()}}});
+const sprites={};
+const PI=Math.PI, TAU=2*PI, clamp=(n,a,b)=>Math.min(Math.max(n,a),b);
+const ink='#143b4b', white='#fffef1', lemon='#ffda51';
+let state='ready',time=0,now=0,best=Number(read('.best',0))||0,score=0,chain=0,bestRun=false,
+    effect=0,note='',particles=[],shield=0,recordCue=0,reason='',won=false,shake=0,control=0;
+let reactionAt=-30, reaction='', reactionSpan=0;
+const openVoice=voicePanel(audio, label=>{
+  audio.bank.voice=label;refresh();
+  if(audio.status().fx)testVoice();
+});
+function shortLaugh(){
+  return !!audio.bank.effects.chuckle&&audio.sfx('chuckle');
+}
+function playReaction(id, preview=false){
+  recordCue=0;
+  const started=!!audio.bank.effects[id]&&(preview?audio.preview(id):audio.sfx(id));
+  reaction=started?id:'';
+  reactionAt=now;reactionSpan=started?audio.bank.effects[id].ms/1000:0;
+}
+function testVoice(){
+  if(!audio.status().fx||!['ready','end'].includes(state))return;
+  audio.unlock();audio.reset();
+  const stop=reaction&&now-reactionAt<reactionSpan;
+  if(stop){reaction='';reactionSpan=0;recordCue=0}
+  else playReaction('laugh',true);
+  refresh();
+}
+$('voiceOpen').onclick=()=>{
+  if(!['ready','end'].includes(state))return;
+  recordCue=0;reaction='';reactionSpan=0;
+  audio.stop();refresh();openVoice();
+};
+$('voiceTry').onclick=testVoice;
+const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/*@DRAW@*/
+/*@MODE@*/
+function tell(text,duration=.7){note=text;effect=duration}
+function sparkle(x,y,good=true){
+  for(let i=0;i<(calm?4:12);i++){
+    const a=TAU*i/12,v=60+Math.random()*96;
+    particles.push({x,y,dx:v*Math.cos(a),dy:v*Math.sin(a)-61,t:.45+Math.random()*.3,c:good?[white,lemon,'#ffe799'][i%3]:['#ff927a',white][i%2]});
+  }
+}
+function protect(){
+  shield=3.75;tell('护盾！',.78);audio.sfx('shield');
+}
+function saveHit(){
+  if(shield<=0)return false;
+  shield=0;chain=0;audio.sfx('block');tell('挡住了！');return true;
+}
+function award(x,y,perfect=true){
+  score+=perfect?2:1;
+  chain=perfect?chain+1:0;
+  sparkle(x,y);
+  if(perfect){if(chain!==3||!shortLaugh())audio.combo(chain);tell(chain>1?'完美 × '+chain:'正中！ +2',.55)}
+  else{audio.sfx('plop');tell('接住了 +1',.48)}
+}
+function finish(ok,why){
+  if(state!=='play')return;
+  state='end';won=ok;reason=why;bestRun=score>best;shield=0;effect=0;recordCue=0;
+  if(bestRun){best=score;write('.best',best)}
+  audio.reset();audio.pauseMusic();
+  audio.sfx(ok?'win':'fail');
+  reaction='';reactionAt=-30;reactionSpan=0;
+  recordCue=audio.bank.effects.laugh?.ms ? .64 : 0;
+  $('go').disabled=true;control=.38;refresh();
+}
+function refresh(){
+  const running=state==='play';
+  const bound=!!audio.bank.effects.laugh;
+  $('roleActions').hidden=running||state==='pause';
+  $('voiceTry').hidden=!bound||!audio.status().fx;
+  $('voiceTry').textContent=reaction&&now-reactionAt<reactionSpan?'■ 停止笑声':'▶ 听笑声';
+  $('voiceOpen').textContent=bound?'换音源':'＋ 载入奶蛙原声';
+  $('voiceOpen').title=bound?audio.bank.voice||'本地笑声':'从片单或本地读取';
+
+  $('pause').hidden=!running;
+  $('go').hidden=running&&!mode.action;
+  $('go').textContent=state==='ready'?'开始挑战':state==='pause'?'继续':state==='end'?'再来一局':mode.action;
+  const words=running?mode.tip:state==='pause'?'点继续或按空格':state==='end'?'轻点再来一局 · 空格重试':mode.help;
+  $('tip').replaceChildren();
+  for(const part of words.split(/\s*·\s*/)){
+    if($('tip').firstChild){const divider=document.createElement('b');divider.textContent=' · ';$('tip').appendChild(divider)}
+    const span=document.createElement('span');span.textContent=part;$('tip').appendChild(span);
+  }
+  cvs.setAttribute('aria-label',cfg.title+'，'+mode.help);
+  for(const id of ['music','fx']){
+    const on=!!audio.status()[id];$(id).setAttribute('aria-pressed',String(!on));
+    $(id).setAttribute('aria-label',(on?'关闭':'开启')+(id==='music'?'音乐':'音效'));
+  }
+}
+function start(){
+  if(control>0||document.hidden||$('voiceDialog').open)return;
+  if(state==='pause'){state='play';audio.resume();refresh();return}
+  if(state==='play')return;
+  audio.reset();audio.play();state='play';score=chain=shield=effect=shake=recordCue=time=0;
+  bestRun=false;particles=[];reactionAt=-30;reaction='';reactionSpan=0;mode.init();refresh();
+}
+function pause(){
+  if(state==='play'){state='pause';audio.pause();refresh()}
+}
+function act(x=200,y=0,key=''){
+  if(state!=='play'){start();return}
+  if(document.hidden)return;
+  audio.unlock();mode.press(x,y,key);
+}
+$('go').addEventListener('click',()=>act());
+$('pause').addEventListener('click',pause);
+for(const id of ['music','fx']){
+  $(id).onclick=e=>{
+    audio.unlock();
+    audio.setMix(id,audio.status()[id]?0:id==='music'?.46:.78);
+    if(id==='fx'){
+      if(!audio.status().fx){reaction='';reactionSpan=0;recordCue=0}
+      else if(state==='ready')audio.sfx('plop');
+    }
+    refresh();if(e.detail>0&&state==='play')cvs.focus({preventScroll:true});
+  };
+}
+cvs.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||state!=='play')return;
+  e.preventDefault();const r=cvs.getBoundingClientRect();
+  act((e.clientX-r.left)*400/r.width,(e.clientY-r.top)*680/r.height,'pointer');
+});
+document.addEventListener('keydown',e=>{
+  if($('voiceDialog').open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(state==='pause')start();else pause();return}
+  if((e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON'&&!e.target.hidden)return;
+  if(e.code.startsWith('Arrow')&&state==='play')cvs.focus({preventScroll:true});
+  if(e.code==='Space'||e.code==='Enter'||e.code.startsWith('Arrow')){
+    e.preventDefault();
+    if(state==='play'||!e.code.startsWith('Arrow'))act(200,0,e.code);
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){pause();recordCue=0;reaction='';reactionSpan=0;refresh()}
+  last=performance.now();
+});
+window.addEventListener('pagehide',pause);
+function scaleCanvas(){
+  const dpr=Math.max(1,Math.min(3,window.devicePixelRatio||1)),w=Math.max(1,Math.round(cvs.getBoundingClientRect().width*dpr));
+  cvs.width=w;cvs.height=Math.round(w*1.7);ctx.setTransform(w/400,0,0,cvs.height/680,0,0);ctx.lineJoin='round';ctx.lineCap='round';
+}
+window.addEventListener('resize',scaleCanvas);
+function update(dt){
+  if(state==='pause'||document.hidden)return;
+  now+=dt;effect=Math.max(0,effect-dt);shake=Math.max(0,shake-dt);
+  if(control>0){control-=dt;if(control<=0)$('go').disabled=false}
+  if(recordCue>0){
+    recordCue-=dt;
+    if(recordCue<=0&&state==='end'){
+      playReaction('laugh');refresh();
+    }
+  }
+  if(reaction&&now-reactionAt>=reactionSpan){reaction='';reactionSpan=0;refresh()}
+  for(const p of particles){p.t-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=360*dt}
+  particles=particles.filter(p=>p.t>0);
+  if(state!=='play')return;
+  time+=dt;
+  if(shield>0){
+    const prev=shield;shield=Math.max(0,shield-dt);
+    if((prev>.84&&shield<=.84)||(prev>.42&&shield<=.42))audio.sfx('warning');
+  }
+  mode.step(dt);
+}
+function draw(){
+  backdrop();
+  if(state==='play'||state==='pause'){
+    ctx.save();if(!calm&&shake>0)ctx.translate(4*Math.sin(now*70),0);
+    mode.draw();ctx.restore();
+    for(const p of particles){ctx.globalAlpha=Math.min(1,p.t*5);star(p.x,p.y,5,p.c,0)}
+    ctx.globalAlpha=1;
+    if(effect>0){
+      const w=Math.max(112,Array.from(note).length*18+22);
+      box(200-w/2,84,w,35,18,ink);label(note,200,101,16,white);
+    }
+    box(15,18,threadWidth(),43,22,'#fffef1e8',ink,2);
+    star(38,39,13,lemon,1.5);label(String(score),62,40,22,ink,'left');
+    if(shield>0){
+      box(15,69,90,23,12,'#d3f6ff',ink,1.4);label('盾 '+shield.toFixed(1)+'s',60,80.5,13,ink);
+    }
+    if(state==='pause'){box(0,0,400,680,0,'#08283b75');box(56,228,288,147,30,white,ink,3);label('歇一会儿',200,275,32);label('这一局已暂停',200,323,16)}
+  }else{
+    const intro=state==='ready';
+    box(17,19,125,42,22,'#fffdf1c9');star(38,40,12,lemon,1.5);label('最佳 '+best,58,41,15,ink,'left');
+    const title=intro?cfg.title:won?'全都找到了！':bestRun?'刷新纪录！':'再试一次';
+    const size=Math.min(48,340/Math.max(1,Array.from(title).length));
+    headline(title,200,133,size);
+    label(intro?mode.subtitle:reason,200,193,18);
+    titleArt(intro,won||bestRun);
+    box(40,456,320,62,23,'#fffdf1ee',ink,2.4);
+    label(intro?mode.rule:'本局 '+score+' 分　·　最佳 '+best+' 分',200,487,intro?17:20);
+  }
+}
+function threadWidth(){return Math.min(198,Math.max(94,65+String(score).length*15))}
+let last=performance.now(),acc=0;
+function frame(ms){
+  acc+=Math.max(0,Math.min(.08,(ms-last)/1000));last=ms;
+  while(acc>=1/120){update(1/120);acc-=1/120}
+  draw();requestAnimationFrame(frame);
+}
+function loadRole(k){
+  if(!cfg[k])return Promise.resolve();
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{sprites[k]=img;resolve()};
+    img.onerror=()=>{imageIssue='角色图片损坏，已切换为原创示意造型。';message();resolve()};
+    img.src=cfg[k];
+  });
+}
+scaleCanvas();refresh();draw();
+Promise.all(['egg','frog'].map(loadRole)).then(()=>{last=performance.now();requestAnimationFrame(frame)});
+</script>
+</body></html>
